@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today in the month grid: a circle of a fixed size at the cell's centre,
+     whatever the cell's shape. The accent colour; tinted in code on
+     Android 12+. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="21dp"
+        android:height="21dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/widget_accent" />
+        </shape>
+    </item>
+</layer-list>

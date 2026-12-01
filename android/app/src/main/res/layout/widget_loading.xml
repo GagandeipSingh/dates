@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the launcher draws before Dates has drawn a widget (just added, or
+     for a moment after an app update): nothing. The real layouts carry
+     placeholder text and untinted views that read as a broken widget, so
+     the slot stays clear until the first real update lands, a second later. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" />

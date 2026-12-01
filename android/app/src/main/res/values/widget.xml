@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 11 and older: no system value; One UI 3's widgets round
+         about this much. Android 12+ uses the phone's own (values-v31). -->
+    <dimen name="widget_radius">24dp</dimen>
+    <!-- The colours the layouts carry, which only the widget picker's
+         preview ever shows (it draws a layout without running any code):
+         the default look. The widget itself is coloured in code. -->
+    <color name="widget_bg">#FFFCFCFF</color>
+    <color name="widget_ink">#FF010102</color>
+    <color name="widget_sub">#FF6F6F75</color>
+    <color name="widget_track">#FFE4E4E7</color>
+    <color name="widget_accent">#FF474C54</color>
+    <color name="widget_accent_text">#FF474C54</color>
+    <color name="widget_card">#0B000000</color>
+    <color name="widget_on_card">#29FFFFFF</color>
+    <color name="widget_pill">#1F474C54</color>
+    <color name="widget_pill_ink">#FF474C54</color>
+    <!-- Text and marks on the Daily colour (and the picker's preview of
+         "Today"): white, the small text a touch softer. -->
+    <color name="widget_on">#FFFFFFFF</color>
+    <color name="widget_on_sub">#E0FFFFFF</color>
+    <color name="widget_on_track">#47FFFFFF</color>
+    <color name="widget_on_pill">#33FFFFFF</color>
+    <!-- The widget's settings screen: the app's One UI palette
+         (lib/ui/one_ui.dart OnePalette). -->
+    <color name="settings_field">#FFF3F3F5</color>
+    <color name="settings_block">#FFFCFCFF</color>
+    <color name="settings_ink">#FF010102</color>
+    <color name="settings_sub">#FF6F6F75</color>
+    <color name="settings_divider">#FFE4E4E7</color>
+    <color name="settings_pressed">#14000000</color>
+    <string name="widget_today_label">Today</string>
+    <string name="widget_today_description">Today\'s date in a new colour every day</string>
+    <string name="widget_date_label">Date</string>
+    <string name="widget_date_description">Today\'s date and week, plain and simple</string>
+    <string name="widget_upcoming_label">Coming up</string>
+    <string name="widget_upcoming_description">Days to the weekend, next month, New Year and leap day</string>
+    <!-- The widget list's sample count, as the home screen draws it: the
+         number large, its unit about a third the size (four smalls, 0.8 each). -->
+    <string name="preview_up_count" translatable="false">4 <small><small><small><small>days</small></small></small></small></string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A One UI block: the app's near-white (light) or dark grey (dark) card
+     on the grey or near-black field, rounded as the app's blocks are. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/settings_block" />
+    <corners android:radius="26dp" />
+</shape>

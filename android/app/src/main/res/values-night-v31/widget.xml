@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="wda_bg">@color/wdd_bg</color>
+    <color name="wda_ink">@color/wdd_ink</color>
+    <color name="wda_sub">@color/wdd_sub</color>
+    <color name="wda_track">@color/wdd_track</color>
+    <color name="wda_accent">@color/wdd_accent</color>
+    <color name="wda_accent_text">@color/wdd_accent_text</color>
+    <color name="wda_pill">@color/wdd_pill</color>
+    <color name="wda_pill_ink">@color/wdd_pill_ink</color>
+    <color name="widget_bg">@color/wdd_bg</color>
+    <color name="widget_ink">@color/wdd_ink</color>
+    <color name="widget_sub">@color/wdd_sub</color>
+    <color name="widget_track">@color/wdd_track</color>
+    <color name="widget_accent">@color/wdd_accent</color>
+    <color name="widget_accent_text">@color/wdd_accent_text</color>
+    <color name="widget_pill">@color/wdd_pill</color>
+    <color name="widget_pill_ink">@color/wdd_pill_ink</color>
+</resources>

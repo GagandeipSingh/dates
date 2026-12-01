@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -1081,10 +1082,10 @@ class ResultActions extends StatelessWidget {
       child: Row(
         children: [
           if (onReset != null) ...[
-            pill(PhosphorIconsBold.arrowCounterClockwise, 'Reset', onReset!),
+            pill(FluentIcons.arrow_counterclockwise_24_regular, 'Reset', onReset!),
             SizedBox(width: 10.dp),
           ],
-          pill(PhosphorIconsBold.copy, 'Copy', () {
+          pill(FluentIcons.copy_24_regular, 'Copy', () {
             Clipboard.setData(ClipboardData(text: shareText()));
             showToast(
               context,
@@ -1094,7 +1095,7 @@ class ResultActions extends StatelessWidget {
           }),
           if (s.showShare) ...[
             SizedBox(width: 10.dp),
-            pill(PhosphorIconsBold.shareNetwork, 'Share', () {
+            pill(FluentIcons.share_ios_24_regular, 'Share', () {
               SharePlus.instance.share(ShareParams(text: shareText()));
             }),
           ],
@@ -1149,13 +1150,13 @@ class ResultActions extends StatelessWidget {
       child: Row(
         children: [
           if (onReset != null) ...[
-            item(PhosphorIconsBold.arrowCounterClockwise, 'Reset', onReset!),
+            item(FluentIcons.arrow_counterclockwise_24_regular, 'Reset', onReset!),
             divider(),
           ],
-          item(PhosphorIconsBold.copy, 'Copy', () => _copy(context)),
+          item(FluentIcons.copy_24_regular, 'Copy', () => _copy(context)),
           if (s.showShare) ...[
             divider(),
-            item(PhosphorIconsBold.shareNetwork, 'Share', () {
+            item(FluentIcons.share_ios_24_regular, 'Share', () {
               SharePlus.instance.share(ShareParams(text: shareText()));
             }),
           ],

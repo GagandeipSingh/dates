@@ -482,7 +482,9 @@ object DateIcon {
                 Log.w(TAG, "icon update failed", e)
             } finally {
                 try {
-                    if (settledStatic) cancel(app) else schedule(app)
+                    // The Today widget turns over at the same midnight, so
+                    // the alarm stays booked while one is on a home screen.
+                    if (settledStatic && !HomeWidgets.placed(app)) cancel(app) else schedule(app)
                 } catch (e: Exception) {
                     Log.w(TAG, "could not book midnight", e)
                 }
@@ -726,7 +728,10 @@ object DateIcon {
     }
 }
 
-/** Midnight, a clock or time-zone change, a reboot or an app update. */
+/**
+ * Midnight, a clock or time-zone change, a reboot or an app update: the
+ * icon and the Today widget move to the new date.
+ */
 class DateIconReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Intent.ACTION_TIMEZONE_CHANGED) {
@@ -734,6 +739,12 @@ class DateIconReceiver : BroadcastReceiver() {
             // process's default on separate paths; take it from the
             // broadcast, or a date-line crossing could book the old day.
             intent.getStringExtra("time-zone")?.let { TimeZone.setDefault(TimeZone.getTimeZone(it)) }
+        }
+        if (intent.action == HomeWidgets.ACTION_SKY) {
+            // Only the sky changed: the widgets redraw, the icon stays.
+            HomeWidgets.refreshAll(context)
+            HomeWidgets.publishPreview(context)
+            return
         }
         val pending = goAsync()
         // Finished when the update is done, or after FINISH_BY_S whatever
@@ -743,6 +754,9 @@ class DateIconReceiver : BroadcastReceiver() {
         val finished = AtomicBoolean(false)
         val finish = { if (finished.compareAndSet(false, true)) pending.finish() }
         guard.schedule(finish, FINISH_BY_S, TimeUnit.SECONDS)
+        // The Today widget first: a quick redraw, whatever the icon does.
+        HomeWidgets.refreshAll(context)
+        HomeWidgets.publishPreview(context)
         DateIcon.update(context) { finish() }
     }
 

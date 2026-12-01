@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_bg">#FF17171A</color>
+    <color name="widget_ink">#FFFCFCFF</color>
+    <color name="widget_sub">#FF9A9AA0</color>
+    <color name="widget_track">#FF3A3A3D</color>
+    <color name="widget_accent">#FFD3D5DA</color>
+    <color name="widget_accent_text">#FFD3D5DA</color>
+    <color name="widget_card">#17FFFFFF</color>
+    <color name="widget_pill">#38D3D5DA</color>
+    <color name="widget_pill_ink">#FFD3D5DA</color>
+    <color name="settings_field">#FF010102</color>
+    <color name="settings_block">#FF17171A</color>
+    <color name="settings_ink">#FFFCFCFF</color>
+    <color name="settings_sub">#FF9A9AA0</color>
+    <color name="settings_divider">#FF3A3A3D</color>
+    <color name="settings_pressed">#24FFFFFF</color>
+</resources>

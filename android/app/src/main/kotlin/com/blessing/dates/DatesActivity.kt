@@ -1,6 +1,10 @@
 package com.blessing.dates
 
 import android.app.ActivityManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import android.os.Bundle
 import java.lang.ref.WeakReference
@@ -35,6 +39,23 @@ class DatesActivity : FlutterActivity() {
         // sets the task's title.
         DateIcon.screen = WeakReference(this)
         refreshTaskIcon()
+        // The Today widget follows the app's colour and week rule: redraw
+        // it the moment either changes in Settings.
+        getSharedPreferences(AppLook.FLUTTER_PREFS, Context.MODE_PRIVATE)
+            .registerOnSharedPreferenceChangeListener(appLookChanged)
+        // Android 15's widget picker: today's date, from the first launch
+        // (once a day at most; see publishPreview).
+        HomeWidgets.publishPreview(applicationContext)
+    }
+
+    /**
+     * Held in a field: SharedPreferences keeps its listeners weakly, and a
+     * lambda passed straight in would be collected and stop firing.
+     */
+    private val appLookChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+        if (key == null || key == AppLook.ACCENT_KEY || key == AppLook.MONDAY_KEY) {
+            HomeWidgets.refreshAll(applicationContext)
+        }
     }
 
     /**
@@ -59,9 +80,44 @@ class DatesActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        // Settings' "Home screen widget" row: whether this home screen can
+        // add the widget for the user (Android 8+, if the launcher allows
+        // it), and the ask itself. The launcher shows its own confirmation.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, WIDGET_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                val manager = AppWidgetManager.getInstance(this)
+                val canPin = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
+                    manager?.isRequestPinAppWidgetSupported == true
+                when (call.method) {
+                    "canPin" -> result.success(canPin)
+                    "placed" -> result.success(HomeWidgets.placed(this))
+                    "pin" -> {
+                        val asked = canPin && try {
+                            manager.requestPinAppWidget(
+                                ComponentName(this, TodayWidget::class.java),
+                                // The add sheet shows today's real widget,
+                                // not the layout's sample date.
+                                Bundle().apply {
+                                    putParcelable(
+                                        AppWidgetManager.EXTRA_APPWIDGET_PREVIEW,
+                                        HomeWidgets.samplePreview(this@DatesActivity, WidgetKind.TODAY),
+                                    )
+                                },
+                                null,
+                            )
+                        } catch (e: Exception) {
+                            false
+                        }
+                        result.success(asked)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
     }
 
     override fun onDestroy() {
+        getSharedPreferences(AppLook.FLUTTER_PREFS, Context.MODE_PRIVATE)
+            .unregisterOnSharedPreferenceChangeListener(appLookChanged)
         if (DateIcon.screen?.get() === this) DateIcon.screen = null
         super.onDestroy()
     }
@@ -118,7 +174,14 @@ class DatesActivity : FlutterActivity() {
         // midnight alarm was held back or missed (never while on screen).
         // A stop for a rotation or other configuration change is not a
         // leave: the activity comes straight back.
-        if (!isChangingConfigurations) DateIcon.update(this, leaving = true)
+        if (!isChangingConfigurations) {
+            DateIcon.update(this, leaving = true)
+            // Leaving is when the home screen shows again: the widget is
+            // redrawn (on Android 11 and older this also brings it into the
+            // phone's dark mode), and Android 15's picker gets today's preview.
+            HomeWidgets.refreshAll(applicationContext)
+            HomeWidgets.publishPreview(applicationContext)
+        }
     }
 
     private fun lockHighRefreshRate() {
@@ -142,5 +205,6 @@ class DatesActivity : FlutterActivity() {
 
     private companion object {
         const val DATE_ICON_CHANNEL = "com.blessing.dates/date_icon"
+        const val WIDGET_CHANNEL = "com.blessing.dates/widget"
     }
 }

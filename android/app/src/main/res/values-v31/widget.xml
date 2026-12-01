@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The phone's own widget corners (One UI's on a Samsung), as Android's
+         widget quality rules ask, for the Default corner style. -->
+    <dimen name="widget_radius">@android:dimen/system_app_widget_background_radius</dimen>
+    <!-- "Wallpaper colours": the palette Android 12+ draws from the
+         wallpaper, as One UI's own widgets offer it. Light (wdl), dark (wdd),
+         and following the phone's dark mode (wda, switched in
+         values-night-v31). The home screen resolves them as it draws, so the
+         widget follows a new wallpaper without the app running. -->
+    <color name="wdl_bg">@android:color/system_accent1_100</color>
+    <color name="wdl_ink">@android:color/system_accent1_900</color>
+    <color name="wdl_sub">@android:color/system_accent2_700</color>
+    <color name="wdl_track">@android:color/system_accent1_200</color>
+    <color name="wdl_accent">@android:color/system_accent1_600</color>
+    <color name="wdl_accent_text">@android:color/system_accent1_700</color>
+    <color name="wdl_pill">@android:color/system_accent1_200</color>
+    <color name="wdl_pill_ink">@android:color/system_accent1_900</color>
+    <color name="wdd_bg">@android:color/system_accent2_800</color>
+    <color name="wdd_ink">@android:color/system_accent1_50</color>
+    <color name="wdd_sub">@android:color/system_accent2_200</color>
+    <color name="wdd_track">@android:color/system_accent2_600</color>
+    <color name="wdd_accent">@android:color/system_accent1_200</color>
+    <color name="wdd_accent_text">@android:color/system_accent1_100</color>
+    <color name="wdd_pill">@android:color/system_accent1_700</color>
+    <color name="wdd_pill_ink">@android:color/system_accent1_100</color>
+    <color name="wda_bg">@color/wdl_bg</color>
+    <color name="wda_ink">@color/wdl_ink</color>
+    <color name="wda_sub">@color/wdl_sub</color>
+    <color name="wda_track">@color/wdl_track</color>
+    <color name="wda_accent">@color/wdl_accent</color>
+    <color name="wda_accent_text">@color/wdl_accent_text</color>
+    <color name="wda_pill">@color/wdl_pill</color>
+    <color name="wda_pill_ink">@color/wdl_pill_ink</color>
+    <!-- The picker preview shows the default look: wallpaper colours. -->
+    <color name="widget_bg">@color/wdl_bg</color>
+    <color name="widget_ink">@color/wdl_ink</color>
+    <color name="widget_sub">@color/wdl_sub</color>
+    <color name="widget_track">@color/wdl_track</color>
+    <color name="widget_accent">@color/wdl_accent</color>
+    <color name="widget_accent_text">@color/wdl_accent_text</color>
+    <color name="widget_pill">@color/wdl_pill</color>
+    <color name="widget_pill_ink">@color/wdl_pill_ink</color>
+</resources>

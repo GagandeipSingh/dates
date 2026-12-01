@@ -4,4 +4,17 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <application>
+        <!-- Profile builds only: every widget at every common cell size,
+             for checking layouts on an emulator. Never in a release. -->
+        <activity
+            android:name="com.blessing.dates.WidgetGallery"
+            android:exported="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <!-- Profile builds only: every widget combination drawn off screen
+             into one picture (cache/sheet.png). Never in a release. -->
+        <receiver
+            android:name="com.blessing.dates.WidgetSheet"
+            android:exported="true" />
+    </application>
 </manifest>

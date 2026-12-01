@@ -396,12 +396,19 @@ class DateIconTest {
     fun theReviewGuardsStayInPlace() {
         val icon = File(main, "kotlin/com/blessing/dates/DateIcon.kt").readText()
         val screen = File(main, "kotlin/com/blessing/dates/DatesActivity.kt").readText()
-        assertTrue(screen.contains("if (!isChangingConfigurations) DateIcon.update(this, leaving = true)"))
+        // A rotation is not a leave: the icon switch (and the widget redraw
+        // beside it) run only inside the isChangingConfigurations guard.
+        assertTrue(
+            Regex("""if \(!isChangingConfigurations\) \{\s*DateIcon\.update\(this, leaving = true\)""")
+                .containsMatchIn(screen),
+        )
         assertTrue(icon.contains("worker.schedule(job, LEAVE_SETTLE_MS"))
         assertFalse("a leave must not skip the on-screen check", icon.contains("leaving || !onScreen"))
         assertTrue(icon.contains("isInteractive"))
         assertTrue(icon.contains("midnight + BACKSTOP_MS, alarm(context, 1)"))
-        assertTrue(icon.contains("if (settledStatic) cancel(app) else schedule(app)"))
+        // A settled static icon books nothing, unless a Today widget needs
+        // the midnight turnover.
+        assertTrue(icon.contains("if (settledStatic && !HomeWidgets.placed(app)) cancel(app) else schedule(app)"))
         assertTrue(icon.contains("getStringExtra(\"time-zone\")"))
         // A broadcast is finished within Android's 10 s whatever the update does.
         assertTrue(icon.contains("guard.schedule(finish, FINISH_BY_S, TimeUnit.SECONDS)"))

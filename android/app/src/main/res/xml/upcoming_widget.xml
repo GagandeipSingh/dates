@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "Coming up" (UpcomingWidget): the nearest date large, the other three
+  as a list. Four columns by two rows only (Samsung's narrower 4 x 2
+  included): narrower crowds the list, taller only adds empty space.
+
+  minWidth/minHeight are the default size for Android 11 and older (the
+  70 x n - 30 rule); targetCell* says the same to Android 12+. No update
+  period: the app's midnight alarm (DateIcon) redraws it when the date
+  changes, and nothing else on it ever does. Added with its default look,
+  as One UI's own widgets are; changed from the widget's long-press
+  "Settings" (Android 12+), or as it is added on 11 and older.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.blessing.dates.TodayWidgetSettings"
+    android:description="@string/widget_upcoming_description"
+    android:initialLayout="@layout/widget_loading"
+    android:minWidth="280dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="280dp"
+    android:minResizeHeight="110dp"
+    android:maxResizeHeight="150dp"
+    android:previewLayout="@layout/preview_upcoming"
+    android:previewImage="@mipmap/ic_launcher"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

@@ -1,0 +1,492 @@
+package com.blessing.dates
+
+import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.Intent
+import android.content.res.Configuration
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.os.Build
+import android.os.Bundle
+import android.util.SizeF
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.Button
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.Switch
+import android.widget.TextView
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import kotlin.math.min
+import kotlin.math.roundToInt
+
+/**
+ * A widget's settings, One UI's own widget options over a live preview of
+ * the widget itself (its real views, at its own size):
+ *
+ *  - Background: Daily, Wallpaper (Android 12+), Light, Dark, Colour; with
+ *    Colour, a row of colours to pick from.
+ *  - Corners: Default (the phone's own), Round, Soft, Square.
+ *  - Transparency, and Match dark mode (greyed out where it means nothing).
+ *
+ * Opened by the home screen: on Android 12+ from the widget's long-press
+ * "Settings" (the widget is added with its default look first, as One UI's
+ * own are); on 11 and older as the widget is added, where Cancel or Back
+ * keeps it off the home screen, as Android expects of a widget's setup.
+ *
+ * Plain Android views on the phone's DeviceDefault theme, not Flutter: it
+ * opens instantly on a slow phone, and the switch and slider are the
+ * phone's own (One UI's on a Samsung), as on Samsung's widget settings.
+ */
+class TodayWidgetSettings : Activity() {
+
+    private var widgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    private var kind = WidgetKind.TODAY
+    private lateinit var style: WidgetStyle
+
+    private lateinit var preview: FrameLayout
+    private lateinit var bgOptions: LinearLayout
+    private lateinit var colourOptions: LinearLayout
+    private lateinit var cornerOptions: LinearLayout
+    private lateinit var transparencyValue: TextView
+    private lateinit var seek: SeekBar
+    private lateinit var match: Switch
+    private lateinit var matchRow: LinearLayout
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        widgetId = intent?.extras?.getInt(
+            AppWidgetManager.EXTRA_APPWIDGET_ID,
+            AppWidgetManager.INVALID_APPWIDGET_ID,
+        ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
+
+        // Until Save: a widget being added is not kept (Android 11 and
+        // older), and a reconfigured one keeps its old look.
+        setResult(RESULT_CANCELED, resultIntent())
+
+        // This screen is exported (the home screen opens it), so it acts
+        // only on a widget that is really one of this app's.
+        val info = AppWidgetManager.getInstance(this)?.getAppWidgetInfo(widgetId)
+        val found = info?.takeIf { it.provider.packageName == packageName }
+            ?.let { HomeWidgets.kindOf(it.provider.className) }
+        if (found == null) {
+            finish()
+            return
+        }
+        kind = found
+
+        style = savedInstanceState?.let {
+            WidgetStyle(
+                background = Background.entries.getOrNull(it.getInt(KEY_BG)) ?: kind.defaultBackground,
+                colour = it.getInt(KEY_COLOUR),
+                corners = Corners.entries.getOrNull(it.getInt(KEY_CORNERS)) ?: Corners.DEFAULT,
+                transparency = it.getInt(KEY_TRANSPARENCY),
+                matchDarkMode = it.getBoolean(KEY_MATCH),
+                cornersChosen = it.getBoolean(KEY_CORNERS_SET),
+            )
+        } ?: WidgetStyle.load(this, widgetId, kind)
+
+        setContentView(R.layout.activity_widget_settings)
+        edgeToEdge()
+
+        preview = findViewById(R.id.preview)
+        bgOptions = findViewById(R.id.bg_options)
+        colourOptions = findViewById(R.id.colour_options)
+        cornerOptions = findViewById(R.id.corner_options)
+        transparencyValue = findViewById(R.id.transparency_value)
+        seek = findViewById(R.id.transparency)
+        match = findViewById(R.id.match)
+        matchRow = findViewById(R.id.match_row)
+
+        findViewById<FrameLayout>(R.id.stage).background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            // A mid-toned "wallpaper", so a light and a dark widget both
+            // stand out on it and the transparency can be judged.
+            intArrayOf(0xFF6F86B8.toInt(), 0xFFB596B4.toInt(), 0xFFD8B38E.toInt()),
+        ).apply { cornerRadius = dp(26f) }
+
+        seek.progress = style.transparency
+        seek.contentDescription = "Transparency"
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                if (fromUser) update(style.copy(transparency = value))
+            }
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+            override fun onStopTrackingTouch(bar: SeekBar) {}
+        })
+
+        matchRow.setOnClickListener {
+            if (style.matchApplies) update(style.copy(matchDarkMode = !style.matchDarkMode))
+        }
+        // The row is the switch to TalkBack: one stop, read as a switch.
+        matchRow.accessibilityDelegate = object : View.AccessibilityDelegate() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfo) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = Switch::class.java.name
+                info.isCheckable = true
+                info.isChecked = style.matchDarkMode
+                info.isEnabled = style.matchApplies
+            }
+        }
+
+        findViewById<Button>(R.id.cancel).setOnClickListener { finish() }
+        findViewById<Button>(R.id.save).setOnClickListener { save() }
+
+        render()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (!::style.isInitialized) return
+        outState.putInt(KEY_BG, style.background.ordinal)
+        outState.putInt(KEY_COLOUR, style.colour)
+        outState.putInt(KEY_CORNERS, style.corners.ordinal)
+        outState.putBoolean(KEY_CORNERS_SET, style.cornersChosen)
+        outState.putInt(KEY_TRANSPARENCY, style.transparency)
+        outState.putBoolean(KEY_MATCH, style.matchDarkMode)
+    }
+
+    private fun update(next: WidgetStyle) {
+        if (next == style) return
+        style = next
+        render()
+    }
+
+    private fun save() {
+        WidgetStyle.save(this, widgetId, style)
+        AppWidgetManager.getInstance(this)?.let { HomeWidgets.draw(this, it, widgetId, kind) }
+        setResult(RESULT_OK, resultIntent())
+        finish()
+    }
+
+    private fun resultIntent() = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)
+
+    /** Every control and the preview, from [style]. */
+    private fun render() {
+        val accent = themeColor(android.R.attr.colorAccent)
+        val today = HomeWidgets.today(this)
+
+        // Background: one round choice per kind, each showing what it is.
+        bgOptions.removeAllViews()
+        for (bg in Background.available) {
+            val icon: Drawable = when (bg) {
+                // Today's own Daily gradient; its corner (36dp) rounds a
+                // 38dp image into a circle.
+                Background.DAILY -> getDrawable(Look.dailyDrawable(dailyKey(today), Corners.ROUND))!!.mutate()
+                Background.WALLPAPER -> circle(
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) getColor(android.R.color.system_accent1_100) else 0xFFD6E3FF.toInt(),
+                )
+                Background.LIGHT -> circle(0xFFFCFCFF.toInt(), 0xFFC8C8CC.toInt())
+                Background.DARK -> circle(0xFF17171A.toInt(), 0xFF5A5A5F.toInt())
+                Background.COLOUR -> GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    gradientType = GradientDrawable.SWEEP_GRADIENT
+                    colors = WidgetPalette.SWATCHES.filterIndexed { i, _ -> i != 6 }.toIntArray() +
+                        WidgetPalette.SWATCHES[0]
+                }
+            }
+            bgOptions.addView(
+                choice(icon, BG_LABELS.getValue(bg), style.background == bg, accent, round = true) {
+                    update(style.copy(background = bg))
+                },
+            )
+        }
+
+        // Colours: shown while Colour is picked. The gradients first, each
+        // dot drawn as its gradient; then the soft colours, each dot drawn as
+        // the pale card it gives, so the two kinds never look alike.
+        colourOptions.removeAllViews()
+        colourOptions.visibility = if (style.background == Background.COLOUR) View.VISIBLE else View.GONE
+        if (style.background == Background.COLOUR) {
+            val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
+            val solids = (WidgetPalette.SOLID_START until WidgetPalette.SWATCHES.size).toList()
+            val soft = (0 until WidgetPalette.SOLID_START).toList()
+            for ((title, group) in listOf("Gradient" to solids, "Soft" to soft)) {
+                colourOptions.addView(groupLabel(title))
+                group.chunked(5).forEach { row ->
+                    val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                    for (i in row) {
+                        val fill: Drawable = if (WidgetPalette.isSolid(i)) {
+                            getDrawable(WidgetSolids.DRAWABLES[i - WidgetPalette.SOLID_START][Corners.ROUND.ordinal])!!.mutate()
+                        } else {
+                            val p = WidgetPalette.colour(i, night)
+                            GradientDrawable().apply {
+                                shape = GradientDrawable.OVAL
+                                setColor(p.background)
+                                setStroke(dp(5f).roundToInt(), WidgetPalette.SWATCHES[i])
+                            }
+                        }
+                        line.addView(
+                            swatchDot(fill, i == style.colour, accent, WidgetPalette.SWATCH_NAMES[i]) {
+                                update(style.copy(colour = i))
+                            },
+                        )
+                    }
+                    colourOptions.addView(line)
+                }
+            }
+        }
+
+        // Corners: a rounded square per style, drawn at its own roundness.
+        cornerOptions.removeAllViews()
+        for (c in Corners.entries) {
+            val radius = when (c) {
+                Corners.DEFAULT -> 11f
+                Corners.ROUND -> 17f
+                Corners.SOFT -> 7f
+                Corners.SQUARE -> 2f
+            }
+            // What the widget draws: Soft when stretched wide, until a pick.
+            val selected = style.cornersFor(HomeWidgets.isWide(previewShape())) == c
+            val icon = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(radius)
+                setColor(if (selected) WidgetPalette.withAlpha(accent, 0.14) else 0)
+                setStroke(dp(if (selected) 2.5f else 1.6f).roundToInt(), if (selected) accent else getColor(R.color.settings_sub))
+            }
+            cornerOptions.addView(
+                choice(icon, CORNER_LABELS.getValue(c), selected, accent, round = false) {
+                    update(style.copy(corners = c, cornersChosen = true))
+                },
+            )
+        }
+
+        transparencyValue.text = "${style.transparency}%"
+        if (seek.progress != style.transparency) seek.progress = style.transparency
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) seek.stateDescription = "${style.transparency}%"
+
+        // Dark is dark in both modes and the Daily colour is its own:
+        // nothing to match, so the option rests greyed out, as on One UI.
+        match.isChecked = style.matchDarkMode
+        match.isEnabled = style.matchApplies
+        matchRow.isEnabled = style.matchApplies
+        matchRow.alpha = if (style.matchApplies) 1f else 0.4f
+
+        renderPreview()
+    }
+
+    private fun dailyKey(f: TodayFacts): String =
+        if (Look.special(f.month, f.day)) "special" else Sky.phase(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY))
+
+    private fun circle(fill: Int, edge: Int = 0): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        setColor(fill)
+        if (edge != 0) setStroke(dp(1f).roundToInt(), edge)
+    }
+
+    /**
+     * One choice: its image in a ring when chosen, its label under it in
+     * the ink colour (sub when not chosen). The whole column is the target,
+     * 48dp and more, and TalkBack reads it as a selected or plain button.
+     */
+    private fun choice(
+        image: Drawable,
+        label: String,
+        selected: Boolean,
+        accent: Int,
+        round: Boolean,
+        onTap: () -> Unit,
+    ): View {
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, dp(6f).toInt(), 0, dp(6f).toInt())
+            background = getDrawable(R.drawable.settings_press)
+            isSelected = selected
+            contentDescription = label + if (selected) ", selected" else ""
+            setOnClickListener { onTap() }
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val ring = FrameLayout(this).apply {
+            val size = dp(48f).toInt()
+            layoutParams = LinearLayout.LayoutParams(size, size)
+            if (selected && round) {
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.OVAL
+                    setStroke(dp(2.5f).roundToInt(), accent)
+                }
+            }
+        }
+        val img = ImageView(this).apply {
+            setImageDrawable(image)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            val size = dp(if (round) 38f else 34f).toInt()
+            layoutParams = FrameLayout.LayoutParams(size, size, Gravity.CENTER)
+        }
+        ring.addView(img)
+        box.addView(ring)
+        box.addView(
+            TextView(this).apply {
+                text = label
+                textSize = 12f
+                setTextColor(getColor(if (selected) R.color.settings_ink else R.color.settings_sub))
+                typeface = Typeface.create(if (selected) "sans-serif-medium" else "sans-serif", Typeface.NORMAL)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                setPadding(0, dp(4f).toInt(), 0, 0)
+                maxLines = 1
+            },
+        )
+        return box
+    }
+
+    /** A small heading over a group of colours. */
+    private fun groupLabel(title: String): View = TextView(this).apply {
+        text = title
+        textSize = 13f
+        setTextColor(getColor(R.color.settings_sub))
+        setPadding(dp(4f).toInt(), dp(10f).toInt(), 0, dp(2f).toInt())
+    }
+
+    /** One colour to paint the widget in: drawn as it will look, ringed when chosen. */
+    private fun swatchDot(fill: Drawable, selected: Boolean, accent: Int, name: String, onTap: () -> Unit): View {
+        val size = dp(48f).toInt()
+        return FrameLayout(this).apply {
+            layoutParams = LinearLayout.LayoutParams(0, size, 1f)
+            contentDescription = name + if (selected) ", selected" else ""
+            isSelected = selected
+            setOnClickListener { onTap() }
+            background = getDrawable(R.drawable.settings_press)
+            val d = dp(if (selected) 34f else 30f).toInt()
+            addView(
+                ImageView(context).apply {
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    setImageDrawable(fill)
+                    clipToOutline = true
+                    outlineProvider = object : android.view.ViewOutlineProvider() {
+                        override fun getOutline(view: View, outline: android.graphics.Outline) {
+                            outline.setOval(0, 0, view.width, view.height)
+                        }
+                    }
+                    layoutParams = FrameLayout.LayoutParams(d, d, Gravity.CENTER)
+                },
+            )
+            if (selected) {
+                val ring = dp(42f).toInt()
+                addView(
+                    View(context).apply {
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        background = GradientDrawable().apply {
+                            shape = GradientDrawable.OVAL
+                            setStroke(dp(2.5f).roundToInt(), accent)
+                        }
+                        layoutParams = FrameLayout.LayoutParams(ring, ring, Gravity.CENTER)
+                    },
+                )
+            }
+        }
+    }
+
+    /**
+     * The widget's real views at its own size (the size the home screen
+     * reports; its default size while it is still being added), scaled down
+     * only if the screen is narrower than the widget.
+     */
+    /** The preview's size (dp): the widget's own, fitted to the screen. */
+    private fun previewSizeDp(): Pair<Float, Float> {
+        val (wDp, hDp) = widgetSizeDp()
+        val stageW = resources.displayMetrics.widthPixels / resources.displayMetrics.density - 32f - 32f
+        return min(wDp, stageW) to min(hDp, 206f)
+    }
+
+    private fun previewShape(): HomeWidgets.Shape = previewSizeDp().let { (w, h) -> HomeWidgets.shapeFor(kind, w, h) }
+
+    private fun renderPreview() {
+        val (w, h) = previewSizeDp()
+        val shape = HomeWidgets.shapeFor(kind, w, h)
+        val views = HomeWidgets.build(this, kind, shape, HomeWidgets.today(this), AppLook.read(this), style)
+        preview.removeAllViews()
+        try {
+            val v = views.apply(applicationContext, preview)
+            // The preview is a picture: a tap on it must not open the app.
+            disableClicks(v)
+            preview.addView(v, FrameLayout.LayoutParams(dp(w).roundToInt(), dp(h).roundToInt()))
+        } catch (e: Exception) {
+            // A preview is never worth losing the settings over.
+        }
+    }
+
+    private fun disableClicks(v: View) {
+        v.setOnClickListener(null)
+        v.isClickable = false
+        if (v is ViewGroup) for (i in 0 until v.childCount) disableClicks(v.getChildAt(i))
+    }
+
+    private fun widgetSizeDp(): Pair<Float, Float> {
+        val options = AppWidgetManager.getInstance(this)?.getAppWidgetOptions(widgetId)
+        if (options != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            @Suppress("DEPRECATION")
+            val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
+            val portrait = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
+            // The launcher lists the size for each orientation; the first is
+            // portrait on a phone. Take the one for the way the phone is held.
+            val pick = sizes?.let { if (portrait) it.firstOrNull() else it.lastOrNull() }
+            if (pick != null && pick.width > 0 && pick.height > 0) return pick.width to pick.height
+        }
+        val w = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
+        val h = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
+        if (w > 0 && h > 0) return w.toFloat() to h.toFloat()
+        return if (kind == WidgetKind.UPCOMING) 320f to 170f else 170f to 170f
+    }
+
+    private fun edgeToEdge() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !night
+            isAppearanceLightNavigationBars = !night
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+        val root = findViewById<View>(R.id.root)
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+            )
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+    }
+
+    private fun themeColor(attr: Int): Int {
+        val tv = TypedValue()
+        theme.resolveAttribute(attr, tv, true)
+        return if (tv.resourceId != 0) getColor(tv.resourceId) else tv.data
+    }
+
+    private fun dp(v: Float): Float = v * resources.displayMetrics.density
+
+    private companion object {
+        const val KEY_BG = "bg"
+        const val KEY_COLOUR = "colour"
+        const val KEY_CORNERS = "corners"
+        const val KEY_CORNERS_SET = "corners_set"
+        const val KEY_TRANSPARENCY = "transparency"
+        const val KEY_MATCH = "match"
+
+        val BG_LABELS = mapOf(
+            Background.DAILY to "Daily",
+            Background.WALLPAPER to "Wallpaper",
+            Background.LIGHT to "Light",
+            Background.DARK to "Dark",
+            Background.COLOUR to "Colour",
+        )
+        val CORNER_LABELS = mapOf(
+            Corners.DEFAULT to "System",
+            Corners.ROUND to "Round",
+            Corners.SOFT to "Soft",
+            Corners.SQUARE to "Square",
+        )
+    }
+}

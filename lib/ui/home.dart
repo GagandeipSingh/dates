@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../logic/date_math.dart';
+import '../state/home_widget.dart';
 import '../state/settings.dart';
 import '../state/today.dart';
 import 'glass_surface.dart';
@@ -547,14 +548,14 @@ class _ComingUp extends StatelessWidget {
         fmt.format(nextMonth),
       ),
       (
-        PhosphorIconsFill.sparkle,
+        PhosphorIconsFill.confetti,
         const Color(0xFFE5407F),
         until(newYear),
         'New Year',
         DateFormat('d MMM y').format(newYear),
       ),
       (
-        PhosphorIconsFill.star,
+        PhosphorIconsFill.calendarPlus,
         const Color(0xFF6A4CF5),
         until(leap),
         'Leap day',
@@ -1510,6 +1511,12 @@ class SettingsTab extends StatelessWidget {
       ),
       const SectionTitle('Preferences'),
       Pane(child: prefs),
+      // Android: the Today widget, offered where people look for options,
+      // since most never long-press the home screen to find widgets.
+      if (homeWidgetSupported) ...[
+        const SectionTitle('Home screen'),
+        const Pane(child: _HomeWidgetRow()),
+      ],
     ];
 
     return Center(
@@ -1553,6 +1560,90 @@ class SettingsTab extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Settings' "Home screen" card: puts the Today widget on the home screen.
+/// Where the home screen can add it for us, it shows its own "Add widget"
+/// confirmation (the user's tap there is what adds it); elsewhere a toast
+/// says where to find it.
+class _HomeWidgetRow extends StatelessWidget {
+  const _HomeWidgetRow();
+
+  @override
+  Widget build(BuildContext context) {
+    final p = Pal.of(context);
+    Future<void> add() async {
+      final result = await pinHomeWidget();
+      if (!context.mounted) return;
+      if (result == PinResult.byHand) {
+        showToast(
+          context,
+          message: pinByHandSteps,
+          icon: PhosphorIconsBold.squaresFour,
+        );
+      }
+    }
+
+    return Semantics(
+      button: true,
+      label: 'Widgets: Today, Date and Coming up. Add Today to the home screen',
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('settings/home-widget'),
+        behavior: HitTestBehavior.opaque,
+        onTap: add,
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: 48.dp),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Widgets',
+                        style: TextStyle(color: p.ink, fontSize: 17.sp),
+                      ),
+                      Padding(
+                        padding: EdgeInsets.only(top: 2.dp),
+                        child: Text(
+                          'Today, Date and Coming up',
+                          style: TextStyle(color: p.sub, fontSize: 14.sp),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 12.dp),
+                PressScale(
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.dp,
+                      vertical: 8.dp,
+                    ),
+                    decoration: BoxDecoration(
+                      color: p.selFill,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      'Add',
+                      style: TextStyle(
+                        color: p.onSel,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
