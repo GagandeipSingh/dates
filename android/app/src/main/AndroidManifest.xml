@@ -70,10 +70,12 @@
                 <action android:name="android.intent.action.TIME_SET"/>
                 <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
                 <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED"/>
+                <!-- The Time widget's next-alarm card. -->
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED"/>
             </intent-filter>
         </receiver>
-        <!-- The home-screen widgets (HomeWidgets.kt): Today, Date and
-             Coming up, each a One UI design of its own. None needs a
+        <!-- The home-screen widgets (HomeWidgets.kt): Today, Date,
+             Coming up and Time, each a One UI design of its own. None needs a
              permission; DateIconReceiver redraws them at midnight, on a
              reboot, an update and a clock or time-zone change. -->
         <receiver
@@ -108,6 +110,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/upcoming_widget" />
+        </receiver>
+        <receiver
+            android:name=".TimeWidget"
+            android:exported="false"
+            android:label="@string/widget_time_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/time_widget" />
         </receiver>
         <!-- Their settings (Background, Corners, Transparency, Match dark mode).
              Exported because the home screen opens it; it acts only on a
@@ -3617,6 +3630,10 @@
         <intent>
             <action android:name="android.intent.action.MAIN"/>
             <category android:name="android.intent.category.HOME"/>
+        </intent>
+        <!-- The Time widget's tap: the phone's clock app (HomeWidgets.openClock). -->
+        <intent>
+            <action android:name="android.intent.action.SHOW_ALARMS"/>
         </intent>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>

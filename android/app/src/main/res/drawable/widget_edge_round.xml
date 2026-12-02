@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A fine light edge around a card, "round" corners: white, faded in code
+     (HomeWidgets), over the Daily skies and the solid colours. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="#00000000" />
+    <stroke android:width="1dp" android:color="#FFFFFFFF" />
+    <corners android:radius="36dp" />
+</shape>

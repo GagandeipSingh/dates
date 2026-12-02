@@ -64,5 +64,26 @@
             android:textColor="@color/widget_on"
             android:textSize="46sp"
             android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/month"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            android:autoSizeMaxTextSize="11sp"
+            android:autoSizeMinTextSize="8sp"
+            android:autoSizeStepGranularity="1sp"
+            android:autoSizeTextType="uniform"
+            android:gravity="center_horizontal"
+            android:letterSpacing="0.06"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-medium"
+            android:fontFeatureSettings="tnum"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="DEC"
+            android:textColor="@color/widget_on"
+            android:textSize="11sp"
+            android:textStyle="normal" />
     </LinearLayout>
 </FrameLayout>

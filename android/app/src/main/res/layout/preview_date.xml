@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The widget list's preview (Date at 2 x 2, this week with the 1st circled); generated from widget_week.xml, every colour in XML. "Date", square and small: the weekday in colour, the date as large as fits, the month, and this week underneath with today circled. -->
+<!-- The widget list's preview (Date at 2 x 2 in white, this week with the 1st circled; white in dark mode too); generated from widget_week.xml, every colour in XML. "Date", square and small: the weekday in colour, the date as large as fits, the month, and this week underneath with today circled. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     android:layout_width="match_parent"
@@ -39,7 +39,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="TUESDAY"
-            android:textColor="@color/widget_accent_text"
+            android:textColor="@color/preview_light_accent_text"
             android:textSize="12sp"
             android:textStyle="normal" />
 
@@ -60,7 +60,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="1"
-            android:textColor="@color/widget_ink"
+            android:textColor="@color/preview_light_ink"
             android:textSize="120sp"
             android:textStyle="bold" />
 
@@ -78,7 +78,7 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:text="December"
-            android:textColor="@color/widget_ink"
+            android:textColor="@color/preview_light_ink"
             android:textSize="15sp"
             android:textStyle="normal" />
 
@@ -99,7 +99,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="M"
-                android:textColor="@color/widget_sub"
+                android:textColor="@color/preview_light_sub"
                 android:textSize="10sp"
                 android:textStyle="normal" />
             <TextView
@@ -114,7 +114,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="T"
-                android:textColor="@color/widget_sub"
+                android:textColor="@color/preview_light_sub"
                 android:textSize="10sp"
                 android:textStyle="normal" />
             <TextView
@@ -129,7 +129,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="W"
-                android:textColor="@color/widget_sub"
+                android:textColor="@color/preview_light_sub"
                 android:textSize="10sp"
                 android:textStyle="normal" />
             <TextView
@@ -144,7 +144,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="T"
-                android:textColor="@color/widget_sub"
+                android:textColor="@color/preview_light_sub"
                 android:textSize="10sp"
                 android:textStyle="normal" />
             <TextView
@@ -159,7 +159,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="F"
-                android:textColor="@color/widget_sub"
+                android:textColor="@color/preview_light_sub"
                 android:textSize="10sp"
                 android:textStyle="normal" />
             <TextView
@@ -174,7 +174,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="S"
-                android:textColor="@color/widget_sub"
+                android:textColor="@color/preview_light_sub"
                 android:textSize="10sp"
                 android:textStyle="normal" />
             <TextView
@@ -189,7 +189,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="S"
-                android:textColor="@color/widget_sub"
+                android:textColor="@color/preview_light_sub"
                 android:textSize="10sp"
                 android:textStyle="normal" />
         </LinearLayout>
@@ -215,12 +215,12 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="30"
-                android:textColor="@color/widget_sub"
+                android:textColor="@color/preview_light_sub"
                 android:textSize="13sp"
                 android:textStyle="normal" />
             <TextView
                 android:id="@+id/wd1"
-                android:background="@drawable/cal_today"
+                android:background="@drawable/preview_cal_today"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
@@ -235,7 +235,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="1"
-                android:textColor="@color/widget_bg"
+                android:textColor="@color/preview_light_bg"
                 android:textSize="13sp"
                 android:textStyle="normal" />
             <TextView
@@ -254,7 +254,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="2"
-                android:textColor="@color/widget_ink"
+                android:textColor="@color/preview_light_ink"
                 android:textSize="13sp"
                 android:textStyle="normal" />
             <TextView
@@ -273,7 +273,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="3"
-                android:textColor="@color/widget_ink"
+                android:textColor="@color/preview_light_ink"
                 android:textSize="13sp"
                 android:textStyle="normal" />
             <TextView
@@ -292,7 +292,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="4"
-                android:textColor="@color/widget_ink"
+                android:textColor="@color/preview_light_ink"
                 android:textSize="13sp"
                 android:textStyle="normal" />
             <TextView
@@ -311,7 +311,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="5"
-                android:textColor="@color/widget_ink"
+                android:textColor="@color/preview_light_ink"
                 android:textSize="13sp"
                 android:textStyle="normal" />
             <TextView
@@ -330,7 +330,7 @@
                 android:includeFontPadding="false"
                 android:maxLines="1"
                 android:text="6"
-                android:textColor="@color/widget_ink"
+                android:textColor="@color/preview_light_ink"
                 android:textSize="13sp"
                 android:textStyle="normal" />
         </LinearLayout>

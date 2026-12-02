@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Daily colour at dawn, 5 to 8: rose clay into peach; "round" corners. Diagonal, as the Weather widgets draw
-     skies: deep at the top left and through the middle, where the text
-     sits (4.5:1 or more with white), into a glow at the bottom right
-     (3:1 or more). Generated alike for every phase and corner; drawn as is,
+<!-- The Daily colour at dawn, 5 to 7: misty blue-grey; "round" corners. Diagonal, as the Weather widgets draw
+     skies: the text sits at the top left and through the middle (4.5:1 or
+     more with its ink: dark on the light phases, white on the deep ones),
+     into a glow at the bottom right. Generated alike for every phase and corner; drawn as is,
      never tinted. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient
         android:angle="315"
-        android:centerColor="#FF865063"
-        android:endColor="#FFC07A72"
-        android:startColor="#FF74435A"
+        android:centerColor="#FF909EAC"
+        android:endColor="#FF8593A2"
+        android:startColor="#FF9CA9B6"
         android:type="linear" />
     <corners android:radius="36dp" />
 </shape>

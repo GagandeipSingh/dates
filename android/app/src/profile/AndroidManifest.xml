@@ -4,6 +4,8 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Profile builds only: WallpaperSet, for judging widgets on a photo. -->
+    <uses-permission android:name="android.permission.SET_WALLPAPER"/>
     <application>
         <!-- Profile builds only: every widget at every common cell size,
              for checking layouts on an emulator. Never in a release. -->
@@ -15,6 +17,10 @@
              into one picture (cache/sheet.png). Never in a release. -->
         <receiver
             android:name="com.blessing.dates.WidgetSheet"
+            android:exported="true" />
+        <!-- Profile builds only: sets cache/wall.jpg as the wallpaper. -->
+        <receiver
+            android:name="com.blessing.dates.WallpaperSet"
             android:exported="true" />
     </application>
 </manifest>

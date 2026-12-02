@@ -16,6 +16,13 @@
     <color name="widget_on_card">#29FFFFFF</color>
     <color name="widget_pill">#1F474C54</color>
     <color name="widget_pill_ink">#FF474C54</color>
+    <!-- The widget list's Date preview: white in light and dark mode alike,
+         so no night or v31 twin may define these. -->
+    <color name="preview_light_bg">#FFFCFCFF</color>
+    <color name="preview_light_ink">#FF010102</color>
+    <color name="preview_light_sub">#FF6F6F75</color>
+    <color name="preview_light_accent">#FF474C54</color>
+    <color name="preview_light_accent_text">#FF474C54</color>
     <!-- Text and marks on the Daily colour (and the picker's preview of
          "Today"): white, the small text a touch softer. -->
     <color name="widget_on">#FFFFFFFF</color>
@@ -36,6 +43,8 @@
     <string name="widget_date_description">Today\'s date and week, plain and simple</string>
     <string name="widget_upcoming_label">Coming up</string>
     <string name="widget_upcoming_description">Days to the weekend, next month, New Year and leap day</string>
+    <string name="widget_time_label">Time</string>
+    <string name="widget_time_description">The time and date in your Daily colour</string>
     <!-- The widget list's sample count, as the home screen draws it: the
          number large, its unit about a third the size (four smalls, 0.8 each). -->
     <string name="preview_up_count" translatable="false">4 <small><small><small><small>days</small></small></small></small></string>

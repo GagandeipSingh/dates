@@ -740,6 +740,11 @@ class DateIconReceiver : BroadcastReceiver() {
             // broadcast, or a date-line crossing could book the old day.
             intent.getStringExtra("time-zone")?.let { TimeZone.setDefault(TimeZone.getTimeZone(it)) }
         }
+        if (intent.action == android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED) {
+            // Only the next alarm changed: the Time widget's card redraws, the icon stays.
+            HomeWidgets.refreshAll(context)
+            return
+        }
         if (intent.action == HomeWidgets.ACTION_SKY) {
             // Only the sky changed: the widgets redraw, the icon stays.
             HomeWidgets.refreshAll(context)

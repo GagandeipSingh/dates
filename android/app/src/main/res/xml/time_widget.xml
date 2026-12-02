@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "Time" (TimeWidget): the Daily colour, as Today. Added at 2 x 1 (the
+  weekday and date over the time); resizes to 2 x 2 and 4 wide, never one
+  column or past two rows, and the layout follows (HomeWidgets.shapes).
+
+  The time is a TextClock and keeps itself current; no update period. The
+  midnight alarm (DateIcon) redraws the date, and TIME_SET (a clock, zone or
+  12/24-hour change) redraws everything.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.blessing.dates.TodayWidgetSettings"
+    android:description="@string/widget_time_description"
+    android:initialLayout="@layout/widget_loading"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="120dp"
+    android:minResizeHeight="60dp"
+    android:maxResizeHeight="150dp"
+    android:previewLayout="@layout/preview_time"
+    android:previewImage="@mipmap/ic_launcher"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

@@ -14,5 +14,14 @@ internal object WidgetSolids {
         intArrayOf(R.drawable.solid_moss_default, R.drawable.solid_moss_round, R.drawable.solid_moss_soft, R.drawable.solid_moss_square), // moss
         intArrayOf(R.drawable.solid_storm_default, R.drawable.solid_storm_round, R.drawable.solid_storm_soft, R.drawable.solid_storm_square), // storm
         intArrayOf(R.drawable.solid_navy_default, R.drawable.solid_navy_round, R.drawable.solid_navy_soft, R.drawable.solid_navy_square), // navy
+        intArrayOf(R.drawable.sky_dawn_default, R.drawable.sky_dawn_round, R.drawable.sky_dawn_soft, R.drawable.sky_dawn_square), // dawn sky
+        intArrayOf(R.drawable.sky_morning_default, R.drawable.sky_morning_round, R.drawable.sky_morning_soft, R.drawable.sky_morning_square), // morning sky
+        intArrayOf(R.drawable.sky_day_default, R.drawable.sky_day_round, R.drawable.sky_day_soft, R.drawable.sky_day_square), // day sky
+        intArrayOf(R.drawable.sky_afternoon_default, R.drawable.sky_afternoon_round, R.drawable.sky_afternoon_soft, R.drawable.sky_afternoon_square), // afternoon sky
+        intArrayOf(R.drawable.sky_driftwood_default, R.drawable.sky_driftwood_round, R.drawable.sky_driftwood_soft, R.drawable.sky_driftwood_square), // driftwood sky
+        intArrayOf(R.drawable.sky_evening_default, R.drawable.sky_evening_round, R.drawable.sky_evening_soft, R.drawable.sky_evening_square), // evening sky
+        intArrayOf(R.drawable.sky_sundown_default, R.drawable.sky_sundown_round, R.drawable.sky_sundown_soft, R.drawable.sky_sundown_square), // sundown sky
+        intArrayOf(R.drawable.sky_dusk_default, R.drawable.sky_dusk_round, R.drawable.sky_dusk_soft, R.drawable.sky_dusk_square), // dusk sky
+        intArrayOf(R.drawable.sky_night_default, R.drawable.sky_night_round, R.drawable.sky_night_soft, R.drawable.sky_night_square), // night sky
     )
 }

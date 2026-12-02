@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The Daily colour at day, 8 to 16: deep teal into a lit lagoon; "round" corners. Diagonal, as the Weather widgets draw
-     skies: deep at the top left and through the middle, where the text
-     sits (4.5:1 or more with white), into a glow at the bottom right
-     (3:1 or more). Generated alike for every phase and corner; drawn as is,
+<!-- The Daily colour at day, 10 to 3: sky blue; "round" corners. Diagonal, as the Weather widgets draw
+     skies: the text sits at the top left and through the middle (4.5:1 or
+     more with its ink: dark on the light phases, white on the deep ones),
+     into a glow at the bottom right. Generated alike for every phase and corner; drawn as is,
      never tinted. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
     <gradient
         android:angle="315"
-        android:centerColor="#FF1F6E73"
-        android:endColor="#FF3E9C94"
-        android:startColor="#FF185F66"
+        android:centerColor="#FF8BB9DD"
+        android:endColor="#FF7EB0D6"
+        android:startColor="#FF98C3E4"
         android:type="linear" />
     <corners android:radius="36dp" />
 </shape>

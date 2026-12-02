@@ -35,7 +35,9 @@ import kotlin.math.roundToInt
  *
  *  - Background: Daily, Wallpaper (Android 12+), Light, Dark, Colour; with
  *    Colour, a row of colours to pick from.
- *  - Corners: Default (the phone's own), Round, Soft, Square.
+ *  - Corners: System (the phone's own), Round, Soft, Square, and a
+ *    Roundness slider for any step between square and fully round.
+ *  - Text size: a slider, 90% to 130%.
  *  - Transparency, and Match dark mode (greyed out where it means nothing).
  *
  * Opened by the home screen: on Android 12+ from the widget's long-press
@@ -57,6 +59,10 @@ class TodayWidgetSettings : Activity() {
     private lateinit var bgOptions: LinearLayout
     private lateinit var colourOptions: LinearLayout
     private lateinit var cornerOptions: LinearLayout
+    private lateinit var textSize: SeekBar
+    private lateinit var textSizeValue: TextView
+    private lateinit var roundness: SeekBar
+    private lateinit var roundnessValue: TextView
     private lateinit var transparencyValue: TextView
     private lateinit var seek: SeekBar
     private lateinit var match: Switch
@@ -92,6 +98,8 @@ class TodayWidgetSettings : Activity() {
                 transparency = it.getInt(KEY_TRANSPARENCY),
                 matchDarkMode = it.getBoolean(KEY_MATCH),
                 cornersChosen = it.getBoolean(KEY_CORNERS_SET),
+                textScale = it.getInt(KEY_TEXT, 100),
+                roundness = it.getInt(KEY_ROUND, -1),
             )
         } ?: WidgetStyle.load(this, widgetId, kind)
 
@@ -102,17 +110,53 @@ class TodayWidgetSettings : Activity() {
         bgOptions = findViewById(R.id.bg_options)
         colourOptions = findViewById(R.id.colour_options)
         cornerOptions = findViewById(R.id.corner_options)
+        textSize = findViewById(R.id.text_size)
+        textSizeValue = findViewById(R.id.text_size_value)
+        textSize.contentDescription = "Text size"
+        textSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                if (fromUser) update(style.copy(textScale = WidgetStyle.TEXT_MIN + value * 10))
+            }
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+            override fun onStopTrackingTouch(bar: SeekBar) {}
+        })
+        roundness = findViewById(R.id.roundness)
+        roundnessValue = findViewById(R.id.roundness_value)
+        roundness.contentDescription = "Roundness"
+        roundness.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, value: Int, fromUser: Boolean) {
+                // A step on the slider is the user's own corner, whatever size the widget is.
+                if (fromUser) {
+                    update(style.copy(corners = if (style.corners == Corners.DEFAULT) Corners.ROUND else style.corners, roundness = value * 10, cornersChosen = true))
+                }
+            }
+            override fun onStartTrackingTouch(bar: SeekBar) {}
+            override fun onStopTrackingTouch(bar: SeekBar) {}
+        })
         transparencyValue = findViewById(R.id.transparency_value)
         seek = findViewById(R.id.transparency)
         match = findViewById(R.id.match)
         matchRow = findViewById(R.id.match_row)
 
-        findViewById<FrameLayout>(R.id.stage).background = GradientDrawable(
-            GradientDrawable.Orientation.TL_BR,
-            // A mid-toned "wallpaper", so a light and a dark widget both
-            // stand out on it and the transparency can be judged.
-            intArrayOf(0xFF6F86B8.toInt(), 0xFFB596B4.toInt(), 0xFFD8B38E.toInt()),
-        ).apply { cornerRadius = dp(26f) }
+        // The stage shows the home wallpaper itself (the window shows it,
+        // windowShowWallpaper): the page is painted everywhere but there, so
+        // the widget is judged on the wallpaper it will sit on.
+        val stage = findViewById<FrameLayout>(R.id.stage)
+        val pageRoot = findViewById<View>(R.id.root)
+        val hole = WallpaperHole(getColor(R.color.settings_field), dp(26f))
+        pageRoot.background = hole
+        val follow = {
+            val r = IntArray(2)
+            val s = IntArray(2)
+            pageRoot.getLocationInWindow(r)
+            stage.getLocationInWindow(s)
+            hole.at(
+                (s[0] - r[0]).toFloat(), (s[1] - r[1]).toFloat(),
+                (s[0] - r[0] + stage.width).toFloat(), (s[1] - r[1] + stage.height).toFloat(),
+            )
+        }
+        stage.viewTreeObserver.addOnGlobalLayoutListener { follow() }
+        findViewById<View>(R.id.scroll).setOnScrollChangeListener { _, _, _, _, _ -> follow() }
 
         seek.progress = style.transparency
         seek.contentDescription = "Transparency"
@@ -153,6 +197,8 @@ class TodayWidgetSettings : Activity() {
         outState.putBoolean(KEY_CORNERS_SET, style.cornersChosen)
         outState.putInt(KEY_TRANSPARENCY, style.transparency)
         outState.putBoolean(KEY_MATCH, style.matchDarkMode)
+        outState.putInt(KEY_TEXT, style.textScale)
+        outState.putInt(KEY_ROUND, style.roundness)
     }
 
     private fun update(next: WidgetStyle) {
@@ -181,7 +227,7 @@ class TodayWidgetSettings : Activity() {
             val icon: Drawable = when (bg) {
                 // Today's own Daily gradient; its corner (36dp) rounds a
                 // 38dp image into a circle.
-                Background.DAILY -> getDrawable(Look.dailyDrawable(dailyKey(today), Corners.ROUND))!!.mutate()
+                Background.DAILY -> getDrawable(Look.dailyDrawable(dailyKey(today), 10))!!.mutate()
                 Background.WALLPAPER -> circle(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) getColor(android.R.color.system_accent1_100) else 0xFFD6E3FF.toInt(),
                 )
@@ -201,23 +247,26 @@ class TodayWidgetSettings : Activity() {
             )
         }
 
-        // Colours: shown while Colour is picked. The gradients first, each
-        // dot drawn as its gradient; then the soft colours, each dot drawn as
-        // the pale card it gives, so the two kinds never look alike.
+        // Colours: shown while Colour is picked. The Daily colour's skies
+        // first, in the order of the day; then the gradients, each dot drawn
+        // as its gradient; then the soft colours, each dot drawn as the pale
+        // card it gives, so the kinds never look alike.
         colourOptions.removeAllViews()
         colourOptions.visibility = if (style.background == Background.COLOUR) View.VISIBLE else View.GONE
         if (style.background == Background.COLOUR) {
             val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
-            val solids = (WidgetPalette.SOLID_START until WidgetPalette.SWATCHES.size).toList()
+            val all = (WidgetPalette.SOLID_START until WidgetPalette.SWATCHES.size).toList()
+            val skies = all.takeLast(WidgetPalette.SKY_COUNT)
+            val solids = all.dropLast(WidgetPalette.SKY_COUNT)
             val soft = (0 until WidgetPalette.SOLID_START).toList()
-            for ((title, group) in listOf("Gradient" to solids, "Soft" to soft)) {
+            for ((title, group) in listOf("Sky" to skies, "Gradient" to solids, "Soft" to soft)) {
                 colourOptions.addView(groupLabel(title))
                 group.chunked(5).forEach { row ->
                     val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                     for (i in row) {
                         val fill: Drawable = if (WidgetPalette.isSolid(i)) {
-                            getDrawable(WidgetSolids.DRAWABLES[i - WidgetPalette.SOLID_START][Corners.ROUND.ordinal])!!.mutate()
+                            getDrawable(Look.cornered(WidgetSolids.DRAWABLES[i - WidgetPalette.SOLID_START][0], 10))!!.mutate()
                         } else {
                             val p = WidgetPalette.colour(i, night)
                             GradientDrawable().apply {
@@ -231,6 +280,10 @@ class TodayWidgetSettings : Activity() {
                                 update(style.copy(colour = i))
                             },
                         )
+                    }
+                    // A short last row keeps the grid: its dots sit under the ones above.
+                    repeat(5 - row.size) {
+                        line.addView(View(this).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
                     }
                     colourOptions.addView(line)
                 }
@@ -246,8 +299,10 @@ class TodayWidgetSettings : Activity() {
                 Corners.SOFT -> 7f
                 Corners.SQUARE -> 2f
             }
-            // What the widget draws: Soft when stretched wide, until a pick.
-            val selected = style.cornersFor(HomeWidgets.isWide(previewShape())) == c
+            // What the widget draws (Soft when stretched wide, until a pick):
+            // a named corner is lit only while the slider sits on its step.
+            val drawn = style.drawnAt(HomeWidgets.isWide(previewShape()))
+            val selected = if (c == Corners.DEFAULT) drawn.step == null else drawn.step != null && drawn.step == WidgetStyle.presetStep(c)
             val icon = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(radius)
@@ -256,10 +311,24 @@ class TodayWidgetSettings : Activity() {
             }
             cornerOptions.addView(
                 choice(icon, CORNER_LABELS.getValue(c), selected, accent, round = false) {
-                    update(style.copy(corners = c, cornersChosen = true))
+                    update(style.copy(corners = c, roundness = -1, cornersChosen = true))
                 },
             )
         }
+
+        // Roundness: the step drawn, from square to fully round; on the
+        // phone's own corners it rests greyed out at the phone's step.
+        val drawnStep = style.drawnAt(HomeWidgets.isWide(previewShape())).step
+        if (roundness.progress != (drawnStep ?: SYSTEM_STEP)) roundness.progress = drawnStep ?: SYSTEM_STEP
+        roundness.alpha = if (drawnStep == null) 0.4f else 1f
+        roundnessValue.text = if (drawnStep == null) "System" else "${drawnStep * 10}%"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) roundness.stateDescription = roundnessValue.text
+
+        // Text size: the slider's step, 90% to 130%.
+        val textStep = (style.textScale - WidgetStyle.TEXT_MIN) / 10
+        if (textSize.progress != textStep) textSize.progress = textStep
+        textSizeValue.text = "${style.textScale}%"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) textSize.stateDescription = textSizeValue.text
 
         transparencyValue.text = "${style.transparency}%"
         if (seek.progress != style.transparency) seek.progress = style.transparency
@@ -276,7 +345,7 @@ class TodayWidgetSettings : Activity() {
     }
 
     private fun dailyKey(f: TodayFacts): String =
-        if (Look.special(f.month, f.day)) "special" else Sky.phase(java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY))
+        if (Look.special(f.month, f.day)) "special" else Sky.now()
 
     private fun circle(fill: Int, edge: Int = 0): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
@@ -435,7 +504,11 @@ class TodayWidgetSettings : Activity() {
         val w = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
         val h = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
         if (w > 0 && h > 0) return w.toFloat() to h.toFloat()
-        return if (kind == WidgetKind.UPCOMING) 320f to 170f else 170f to 170f
+        return when (kind) {
+            WidgetKind.UPCOMING -> 320f to 170f
+            WidgetKind.TIME -> 170f to 94f
+            else -> 170f to 170f
+        }
     }
 
     private fun edgeToEdge() {
@@ -467,6 +540,34 @@ class TodayWidgetSettings : Activity() {
 
     private fun dp(v: Float): Float = v * resources.displayMetrics.density
 
+    /** The page's colour everywhere but one rounded window onto the wallpaper. */
+    private class WallpaperHole(colour: Int, private val radius: Float) : Drawable() {
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = colour }
+        private val rect = android.graphics.RectF()
+        private val path = android.graphics.Path()
+
+        fun at(l: Float, t: Float, r: Float, b: Float) {
+            if (rect.left == l && rect.top == t && rect.right == r && rect.bottom == b) return
+            rect.set(l, t, r, b)
+            invalidateSelf()
+        }
+
+        override fun draw(canvas: android.graphics.Canvas) {
+            // One even-odd path, drawn anti-aliased, so the window's corners
+            // are as smooth as the widget's (a clip would be jagged).
+            path.reset()
+            path.fillType = android.graphics.Path.FillType.EVEN_ODD
+            path.addRect(android.graphics.RectF(bounds), android.graphics.Path.Direction.CW)
+            if (!rect.isEmpty) path.addRoundRect(rect, radius, radius, android.graphics.Path.Direction.CW)
+            canvas.drawPath(path, paint)
+        }
+
+        override fun setAlpha(alpha: Int) {}
+        override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) {}
+        @Deprecated("Deprecated in Java")
+        override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+    }
+
     private companion object {
         const val KEY_BG = "bg"
         const val KEY_COLOUR = "colour"
@@ -474,6 +575,11 @@ class TodayWidgetSettings : Activity() {
         const val KEY_CORNERS_SET = "corners_set"
         const val KEY_TRANSPARENCY = "transparency"
         const val KEY_MATCH = "match"
+        const val KEY_TEXT = "text"
+        const val KEY_ROUND = "round"
+
+        /** Where the slider rests on the phone's own corners (about Android's own radius). */
+        const val SYSTEM_STEP = 6
 
         val BG_LABELS = mapOf(
             Background.DAILY to "Daily",
@@ -488,5 +594,6 @@ class TodayWidgetSettings : Activity() {
             Corners.SOFT to "Soft",
             Corners.SQUARE to "Square",
         )
+
     }
 }

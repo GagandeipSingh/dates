@@ -146,7 +146,7 @@ class TodayWidgetTest {
         val t = WidgetKind.TODAY
         // Pixel launcher cells (420 dpi, 4 x 5).
         assertEquals(HomeWidgets.Shape.TINY, w.shapeFor(t, 86f, 94f))         // 1 x 1
-        assertEquals(HomeWidgets.Shape.TINY, w.shapeFor(t, 86f, 200f))        // 1 x 2
+        assertEquals(HomeWidgets.Shape.TINY_TALL, w.shapeFor(t, 86f, 200f))        // 1 x 2
         assertEquals(HomeWidgets.Shape.ROW, w.shapeFor(t, 179f, 94f))         // 2 x 1
         assertEquals(HomeWidgets.Shape.ROW_WIDE, w.shapeFor(t, 272f, 94f))    // 3 x 1
         assertEquals(HomeWidgets.Shape.ROW_WIDE, w.shapeFor(t, 373f, 94f))    // 4 x 1
@@ -155,7 +155,7 @@ class TodayWidgetTest {
         // 3 x 2: the square layout, roomy; side by side only from 4 wide.
         assertEquals(HomeWidgets.Shape.TODAY, w.shapeFor(t, 272f, 200f))
         assertEquals(HomeWidgets.Shape.TODAY_WIDE, w.shapeFor(t, 373f, 200f)) // 4 x 2
-        assertEquals(HomeWidgets.Shape.TODAY_WIDE, w.shapeFor(t, 373f, 305f)) // 4 x 3
+        assertEquals(HomeWidgets.Shape.TODAY_BIG, w.shapeFor(t, 373f, 305f))  // 4 x 3 (forced): its large design
         // Samsung's smaller cells: a compact square, never a clipped tall one.
         assertEquals(HomeWidgets.Shape.TINY, w.shapeFor(t, 70f, 74f))
         assertEquals(HomeWidgets.Shape.TODAY_S, w.shapeFor(t, 156f, 160f))
@@ -180,14 +180,24 @@ class TodayWidgetTest {
         assertEquals(HomeWidgets.Shape.WEEK_WIDE, w.shapeFor(d, 330f, 160f))
         assertEquals(HomeWidgets.Shape.DATE_WIDE, w.shapeFor(d, 373f, 305f))
         assertEquals(HomeWidgets.Shape.ROW_WIDE, w.shapeFor(d, 373f, 94f))
+        val tm = WidgetKind.TIME
+        assertEquals(HomeWidgets.Shape.TIME_ROW, w.shapeFor(tm, 179f, 94f))
+        assertEquals(HomeWidgets.Shape.TIME_ROW_WIDE, w.shapeFor(tm, 373f, 94f))
+        assertEquals(HomeWidgets.Shape.TIME, w.shapeFor(tm, 179f, 200f))
+        assertEquals(HomeWidgets.Shape.TIME_S, w.shapeFor(tm, 150f, 140f))
+        assertEquals(HomeWidgets.Shape.TIME_WIDE, w.shapeFor(tm, 373f, 200f))
+        // Every layout has a twin at every text size step, so no step can miss one.
+        for (kind in WidgetKind.entries) for (shape in w.shapes(kind)) {
+            for (p in listOf(90, 110, 120, 130)) assertTrue("$shape $p%", WidgetIds.TEXT.getValue(p).containsKey(shape.layout))
+        }
         val u = WidgetKind.UPCOMING
         assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 373f, 200f))
-        assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 373f, 305f))
+        assertEquals(HomeWidgets.Shape.UPCOMING_BIG, w.shapeFor(u, 373f, 305f))  // 4 x 3 (forced)
         assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 272f, 200f))
         assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 330f, 160f))
         // Too short for the header: the cards alone.
         assertEquals(HomeWidgets.Shape.UPCOMING_S, w.shapeFor(u, 330f, 130f))
-        assertEquals(HomeWidgets.Shape.UPCOMING_S, w.shapeFor(u, 0f, 0f))
+        assertEquals(HomeWidgets.Shape.UPCOMING_ONE, w.shapeFor(u, 0f, 0f))
         // Every shape a widget lists is one of its own layouts.
         for (k in WidgetKind.entries) assertEquals(k.name, HomeWidgets.shapes(k).size, HomeWidgets.shapes(k).toSet().size)
     }
@@ -201,9 +211,12 @@ class TodayWidgetTest {
         assertEquals("Slate", WidgetPalette.SWATCH_NAMES[WidgetStyle.default(WidgetKind.UPCOMING).colour])
         val light = WidgetStyle(Background.LIGHT)
         assertFalse(light.dark(phoneDark = false))
-        assertTrue(light.dark(phoneDark = true))   // Match dark mode, on by default
-        assertTrue(light.followsPhone)
-        assertFalse(WidgetStyle(Background.LIGHT, matchDarkMode = false).dark(phoneDark = true))
+        assertFalse(light.dark(phoneDark = true))  // Light stays light in dark mode
+        assertFalse(light.followsPhone)
+        assertFalse(light.matchApplies)
+        val colour = WidgetStyle(Background.COLOUR)
+        assertTrue(colour.dark(phoneDark = true))  // a colour follows with Match dark mode
+        assertTrue(colour.followsPhone)
         val dark = WidgetStyle(Background.DARK)
         assertTrue(dark.dark(phoneDark = false))
         assertFalse(dark.followsPhone)              // nothing to follow
@@ -214,6 +227,8 @@ class TodayWidgetTest {
         assertTrue(WidgetStyle(Background.COLOUR).followsPhone)
         assertTrue(WidgetStyle(Background.WALLPAPER).matchApplies)
         assertEquals(255, WidgetStyle(Background.LIGHT, transparency = 0).backgroundAlpha)
+        // A new widget starts at 6%, the owner's pick.
+        for (kind in WidgetKind.entries) assertEquals(6, WidgetStyle.default(kind).transparency)
         assertEquals(0, WidgetStyle(Background.LIGHT, transparency = 100).backgroundAlpha)
         assertEquals(128, WidgetStyle(Background.LIGHT, transparency = 50).backgroundAlpha)
         assertEquals(255, WidgetStyle(Background.LIGHT, transparency = -5).backgroundAlpha)
@@ -229,7 +244,7 @@ class TodayWidgetTest {
     }
 
     @Test
-    fun dailyColoursCarryWhiteText() {
+    fun dailyColoursCarryReadableText() {
         // Every Daily gradient, read from its drawable. The sky is diagonal:
         // the top left and the middle, where the text sits, hold 4.5:1
         // against white; the glow at the bottom right 3:1. The special days'
@@ -240,12 +255,31 @@ class TodayWidgetTest {
         fun colour(xml: String, attr: String) = Regex("""android:$attr="#([0-9A-Fa-f]{8})"""").find(xml)!!
             .groupValues[1].toLong(16).toInt()
         for (corner in listOf("default", "round", "soft", "square")) {
-            for (key in listOf("sky_dawn", "sky_day", "sky_golden", "sky_dusk", "sky_night")) {
+            for (key in listOf("sky_dawn", "sky_morning", "sky_day", "sky_afternoon", "sky_driftwood", "sky_evening", "sky_sundown", "sky_dusk", "sky_night")) {
                 val xml = read(key, corner)
-                assertTrue("$key top", WidgetPalette.contrast(white, colour(xml, "startColor")) >= 4.5)
-                assertTrue("$key middle", WidgetPalette.contrast(white, colour(xml, "centerColor")) >= 4.5)
-                assertTrue("$key glow", WidgetPalette.contrast(white, colour(xml, "endColor")) >= 3.0)
+                // Dawn to dusk are light colours by the owner's choice (2026-12-02):
+                // white on them at about 2:1, as Samsung sets its weather card.
+                // Night holds 4.5:1 where the text sits and 3:1 at the glow.
+                val day = key != "sky_night"
+                assertTrue("$key top", WidgetPalette.contrast(white, colour(xml, "startColor")) >= if (day) 1.75 else 4.5)
+                assertTrue("$key middle", WidgetPalette.contrast(white, colour(xml, "centerColor")) >= if (day) 1.75 else 4.5)
+                assertTrue("$key glow", WidgetPalette.contrast(white, colour(xml, "endColor")) >= if (day) 1.75 else 3.0)
                 assertTrue("$key angle", xml.contains("android:angle=\"315\""))
+            }
+            // A light phase (none at present): dark text 7:1 and the
+            // phase's accent 4.5:1 across the whole gradient, glow included.
+            for ((phase, light) in Sky.LIGHT) {
+                val xml = read("sky_$phase", corner)
+                assertEquals("$phase centre", light.centre, colour(xml, "centerColor"))
+                for (attr in listOf("startColor", "centerColor", "endColor")) {
+                    val bg = colour(xml, attr)
+                    assertTrue("$phase ink $attr", WidgetPalette.contrast(light.ink, bg) >= 7.0)
+                    assertTrue("$phase sub $attr", WidgetPalette.contrast(light.sub, bg) >= 4.5)
+                    assertTrue("$phase accent $attr", WidgetPalette.contrast(light.accent, bg) >= 4.5)
+                }
+                // A tint you can see: the glow at least 1.15:1 off the top.
+                assertTrue("$phase visible", WidgetPalette.contrast(colour(xml, "startColor"), colour(xml, "endColor")) >= 1.15)
+                assertTrue("$phase angle", xml.contains("android:angle=\"315\""))
             }
             val special = read("day_special", corner)
             assertTrue("special top", WidgetPalette.contrast(white, colour(special, "startColor")) >= 3.0)
@@ -262,6 +296,47 @@ class TodayWidgetTest {
         val picked = WidgetStyle(Background.DAILY, corners = Corners.ROUND, cornersChosen = true)
         assertEquals(Corners.ROUND, picked.cornersFor(HomeWidgets.isWide(HomeWidgets.Shape.WEEK_WIDE)))
         assertTrue(HomeWidgets.isWide(HomeWidgets.Shape.UPCOMING))
+    }
+
+    @Test
+    fun timeNamesThePartOfTheDay() {
+        assertEquals("NIGHT", DayPart.of(4))
+        assertEquals("MORNING", DayPart.of(5))
+        assertEquals("AFTERNOON", DayPart.of(12))
+        assertEquals("EVENING", DayPart.of(17))
+        assertEquals("NIGHT", DayPart.of(21))
+        val zone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
+        fun at(h: Int, m: Int) = java.util.Calendar.getInstance(zone).apply {
+            clear(); set(2026, 11, 2, h, m)
+        }.timeInMillis
+        assertEquals(at(12, 0), DayPart.nextChange(at(9, 30), zone))
+        assertEquals(at(21, 0), DayPart.nextChange(at(17, 0), zone))
+        // Time twins Today's row: the same two text sizes, caps line over the large one.
+        fun sizes(name: String) = Regex("""android:textSize="(\d+)sp"""")
+            .findAll(File(main, "res/layout/$name.xml").readText()).map { it.groupValues[1] }.toList()
+        assertEquals(sizes("widget_row").take(2), sizes("widget_time_row").take(2))
+    }
+
+    @Test
+    fun roundnessGoesFromSquareToFullyRound() {
+        // The phone's own corners have no step; the named corners sit on theirs.
+        assertEquals(null, WidgetStyle(Background.DAILY).step)
+        assertEquals(1, WidgetStyle(Background.DAILY, corners = Corners.SQUARE).step)
+        assertEquals(4, WidgetStyle(Background.DAILY, corners = Corners.SOFT).step)
+        assertEquals(10, WidgetStyle(Background.DAILY, corners = Corners.ROUND).step)
+        // The slider's own value wins over the named corner.
+        assertEquals(7, WidgetStyle(Background.DAILY, corners = Corners.ROUND, roundness = 70, cornersChosen = true).step)
+        // Stretched wide and never picked: Soft, whatever an old value says.
+        assertEquals(4, WidgetStyle(Background.DAILY).drawnAt(wide = true).step)
+        // Fully round is a pill one row high: past half of a 2 x 1's height.
+        assertTrue(WidgetRadii.DP[10] >= 47)
+        assertEquals(0, WidgetRadii.DP[0])
+        // Every corner-carrying drawable has all eleven steps.
+        for (d in listOf(R.drawable.widget_bg_default, R.drawable.widget_outline_default, R.drawable.sky_day_default, R.drawable.solid_slate_default)) {
+            val steps = (0..10).map { WidgetRadii.of(d, it) }
+            assertEquals(11, steps.toSet().size)
+            assertTrue(d !in steps)
+        }
     }
 
     @Test
@@ -294,13 +369,21 @@ class TodayWidgetTest {
                 // A solid takes white text, as the Daily sky: 4.5:1 for the text,
                 // the softer secondary line 4:1.
                 val solid = WidgetPalette.isSolid(i)
-                assertTrue("ink $i dark=$dark", WidgetPalette.contrast(p.ink, p.background) >= if (solid) 4.5 else 7.0)
-                assertTrue("sub $i dark=$dark", WidgetPalette.contrast(p.sub, p.background) >= if (solid) 4.0 else 4.5)
-                assertTrue("text $i dark=$dark", WidgetPalette.contrast(p.accentText, p.background) >= 4.5)
-                assertTrue("ring $i dark=$dark", WidgetPalette.contrast(p.accent, p.background) >= 3.0)
+                // The light skies are the owner's choice: white on them
+                // at about 2:1, as Samsung sets its weather card.
+                val day = WidgetPalette.SWATCH_NAMES[i] in setOf("Dawn", "Morning", "Day", "Afternoon", "Driftwood", "Evening", "Sundown", "Dusk")
+                assertTrue("ink $i dark=$dark", WidgetPalette.contrast(p.ink, p.background) >= if (day) 1.9 else if (solid) 4.5 else 7.0)
+                assertTrue("sub $i dark=$dark", WidgetPalette.contrast(p.sub, p.background) >= if (day) 1.6 else if (solid) 4.0 else 4.5)
+                assertTrue("text $i dark=$dark", WidgetPalette.contrast(p.accentText, p.background) >= if (day) 1.75 else 4.5)
+                assertTrue("ring $i dark=$dark", WidgetPalette.contrast(p.accent, p.background) >= if (day) 1.75 else 3.0)
             }
         }
         assertEquals(WidgetPalette.SWATCHES.size, WidgetPalette.SWATCH_NAMES.size)
+        // The picker's Sky row: every Daily phase, dawn to night, and nothing else.
+        assertEquals(
+            listOf("Dawn", "Morning", "Day", "Afternoon", "Driftwood", "Evening", "Sundown", "Dusk", "Night"),
+            WidgetPalette.SWATCH_NAMES.takeLast(WidgetPalette.SKY_COUNT),
+        )
     }
 
     @Test
@@ -461,25 +544,31 @@ class TodayWidgetTest {
 
     @Test
     fun theDailyColourFollowsTheSky() {
-        assertEquals(Sky.NIGHT, Sky.phase(4))
+        assertEquals(Sky.NIGHT, Sky.phase(4, 59))
         assertEquals(Sky.DAWN, Sky.phase(5))
-        assertEquals(Sky.DAWN, Sky.phase(7))
-        assertEquals(Sky.DAY, Sky.phase(8))
-        assertEquals(Sky.DAY, Sky.phase(15))
-        assertEquals(Sky.GOLDEN, Sky.phase(16))
-        assertEquals(Sky.DUSK, Sky.phase(18))
+        assertEquals(Sky.MORNING, Sky.phase(7))
+        assertEquals(Sky.DAY, Sky.phase(10))
+        assertEquals(Sky.DAY, Sky.phase(14, 59))
+        assertEquals(Sky.AFTERNOON, Sky.phase(15))
+        assertEquals(Sky.AFTERNOON, Sky.phase(16, 29))
+        assertEquals(Sky.DRIFTWOOD, Sky.phase(16, 30))
+        assertEquals(Sky.EVENING, Sky.phase(17))
+        assertEquals(Sky.SUNDOWN, Sky.phase(17, 30))
+        assertEquals(Sky.DUSK, Sky.phase(18, 30))
         assertEquals(Sky.NIGHT, Sky.phase(20))
-        assertEquals(Sky.NIGHT, Sky.phase(23))
+        assertEquals(Sky.NIGHT, Sky.phase(23, 59))
         // The next change: the next phase's hour, or tomorrow's dawn after night falls.
         val zone = java.util.TimeZone.getTimeZone("Asia/Kolkata")
         fun at(d: Int, h: Int, m: Int) = java.util.Calendar.getInstance(zone).apply {
             clear(); set(2026, 11, d, h, m)
         }.timeInMillis
-        assertEquals(at(1, 16, 0), Sky.nextChange(at(1, 9, 30), zone))
+        assertEquals(at(1, 10, 0), Sky.nextChange(at(1, 9, 30), zone))
+        assertEquals(at(1, 16, 30), Sky.nextChange(at(1, 15, 10), zone))
+        assertEquals(at(1, 18, 30), Sky.nextChange(at(1, 17, 30), zone))
         assertEquals(at(2, 5, 0), Sky.nextChange(at(1, 21, 0), zone))
         assertEquals(at(1, 5, 0), Sky.nextChange(at(1, 0, 10), zone))
         // Every phase has a gradient in every corner, and the alarm chain is booked.
-        for (p in listOf(Sky.DAWN, Sky.DAY, Sky.GOLDEN, Sky.DUSK, Sky.NIGHT)) {
+        for (p in listOf(Sky.DAWN, Sky.MORNING, Sky.DAY, Sky.AFTERNOON, Sky.DRIFTWOOD, Sky.EVENING, Sky.SUNDOWN, Sky.DUSK, Sky.NIGHT)) {
             for (c in listOf("default", "round", "soft", "square")) {
                 assertTrue("sky_${p}_$c", File(main, "res/drawable/sky_${p}_$c.xml").exists())
             }

@@ -8,10 +8,10 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/settings_field"
     android:orientation="vertical">
 
     <ScrollView
+        android:id="@+id/scroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -39,8 +39,8 @@
                 android:textColor="@color/settings_ink"
                 android:textSize="22sp" />
 
-            <!-- A field to show the widget against, coloured like a
-                 wallpaper so the transparency can be judged. -->
+            <!-- The widget against the phone's own wallpaper: the page is
+                 painted everywhere but here (TodayWidgetSettings.WallpaperHole). -->
             <FrameLayout
                 android:id="@+id/stage"
                 android:layout_width="match_parent"
@@ -117,7 +117,88 @@
                     android:paddingStart="12dp"
                     android:paddingTop="10dp"
                     android:paddingEnd="12dp"
-                    android:paddingBottom="12dp" />
+                    android:paddingBottom="4dp" />
+
+                <!-- Roundness: any step from square to fully round. -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingStart="24dp"
+                    android:paddingTop="6dp"
+                    android:paddingEnd="24dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Roundness"
+                        android:textColor="@color/settings_ink"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/roundness_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:importantForAccessibility="no"
+                        android:text="40%"
+                        android:textColor="@color/settings_sub"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
+                <SeekBar
+                    android:id="@+id/roundness"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginBottom="6dp"
+                    android:max="10" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0.6dp"
+                    android:layout_marginStart="24dp"
+                    android:layout_marginEnd="24dp"
+                    android:background="@color/settings_divider" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingStart="24dp"
+                    android:paddingTop="18dp"
+                    android:paddingEnd="24dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Text size"
+                        android:textColor="@color/settings_ink"
+                        android:textSize="17sp" />
+
+                    <TextView
+                        android:id="@+id/text_size_value"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:importantForAccessibility="no"
+                        android:text="100%"
+                        android:textColor="@color/settings_sub"
+                        android:textSize="15sp" />
+                </LinearLayout>
+
+                <!-- 90% to 130% in tens; 100% is the widget as designed. -->
+                <SeekBar
+                    android:id="@+id/text_size"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginBottom="6dp"
+                    android:max="4" />
 
                 <FrameLayout
                     android:layout_width="match_parent"

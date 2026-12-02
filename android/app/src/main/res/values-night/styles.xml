@@ -29,7 +29,10 @@
     <!-- The Today widget's settings screen. DeviceDefault, so the switch
          and slider are the phone's own (One UI's on a Samsung). -->
     <style name="WidgetSettingsTheme" parent="@android:style/Theme.DeviceDefault.NoActionBar">
-        <item name="android:windowBackground">@color/settings_field</item>
+        <!-- The home wallpaper behind the page, seen through the preview's
+             stage (TodayWidgetSettings), as a launcher shows it. -->
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
