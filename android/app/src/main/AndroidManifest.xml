@@ -3635,6 +3635,24 @@
         <intent>
             <action android:name="android.intent.action.SHOW_ALARMS"/>
         </intent>
+        <!-- The makers' own clocks (HomeWidgets.CLOCK_PACKAGES), opened first. -->
+        <package android:name="com.sec.android.app.clockpackage"/>
+        <package android:name="com.coloros.alarmclock"/>
+        <package android:name="com.oplus.alarmclock"/>
+        <package android:name="com.oneplus.deskclock"/>
+        <package android:name="com.android.BBKClock"/>
+        <package android:name="com.vivo.alarmclock"/>
+        <package android:name="com.android.deskclock"/>
+        <package android:name="com.huawei.deskclock"/>
+        <package android:name="com.hihonor.deskclock"/>
+        <package android:name="com.transsion.deskclock"/>
+        <package android:name="com.asus.deskclock"/>
+        <package android:name="com.lenovo.deskclock"/>
+        <package android:name="com.sonymobile.alarmclock"/>
+        <package android:name="com.htc.android.worldclock"/>
+        <package android:name="com.lge.clock"/>
+        <package android:name="com.nothing.clock"/>
+        <package android:name="com.google.android.deskclock"/>
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>

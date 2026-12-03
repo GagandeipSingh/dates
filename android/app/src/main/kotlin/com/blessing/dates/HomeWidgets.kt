@@ -306,12 +306,41 @@ object HomeWidgets {
                 },
             )
         }
-        val w = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
-        val h = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
-        // No size reported yet (some launchers on the first draw): the size
-        // the widget is added at, its largest shape.
-        val shape = if (w <= 0 || h <= 0) shapes.last() else shapeFor(kind, w.toFloat(), h.toFloat())
-        return made(shape)
+        val (w, h) = reportedSize(context, kind, options)
+        return made(shapeFor(kind, w, h))
+    }
+
+    /**
+     * The widget's size in dp on Android 11 and older, as the launcher
+     * reports it (portrait: the narrower width, the taller height). Older
+     * Samsung launchers report nothing, or one half only; the largest shape
+     * was drawn then, and in a 2 x 1 cell its big date or time was squeezed
+     * out. A missing number takes the other bound, then the size the widget
+     * is added at (its provider's), so the fallback is the small layout.
+     * A number wider or taller than the screen is pixels, not dp.
+     */
+    private fun reportedSize(context: Context, kind: WidgetKind, options: Bundle?): Pair<Float, Float> {
+        fun opt(key: String) = options?.getInt(key, 0) ?: 0
+        val m = context.resources.displayMetrics
+        val screenW = m.widthPixels / m.density
+        val screenH = m.heightPixels / m.density
+        val info = try {
+            AppWidgetManager.getInstance(context).installedProviders
+                .firstOrNull { it.provider.className == providerClass(kind).name }
+        } catch (e: Exception) {
+            null
+        }
+        val addW = (info?.minWidth ?: 0) / m.density
+        val addH = (info?.minHeight ?: 0) / m.density
+        fun dp(v: Int, screen: Float): Float =
+            if (v > screen + 1 && v / m.density <= screen + 1) v / m.density else v.toFloat()
+        val w = opt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 }
+            ?: opt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
+        val h = opt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 }
+            ?: opt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+        val wd = if (w > 0) dp(w, screenW) else addW
+        val hd = if (h > 0) dp(h, screenH) else addH
+        return wd to hd
     }
 
     /** Today, by the phone's clock and zone, with the app's week rule. */
@@ -488,7 +517,17 @@ object HomeWidgets {
             rv.setViewVisibility(R.id.edge, if (shown) View.VISIBLE else View.GONE)
             if (shown) {
                 rv.setImageViewResource(R.id.edge, Look.cornered(R.drawable.widget_edge_default, style.step))
-                rv.setInt(R.id.edge, "setImageAlpha", EDGE_ALPHA)
+                // The same faint step of lightness on every colour: a fixed
+                // white read as a bright ring on the dark skies and was barely
+                // there on the light ones.
+                val base = if (style.background == Background.DAILY) {
+                    val cal = Calendar.getInstance()
+                    val minute = if (cal.get(Calendar.HOUR_OF_DAY) == hour) cal.get(Calendar.MINUTE) else 0
+                    Sky.centre(Sky.phase(hour, minute))
+                } else {
+                    WidgetPalette.SWATCHES[style.colour]
+                }
+                rv.setInt(R.id.edge, "setImageAlpha", edgeAlpha(base))
             }
         }
 
@@ -812,8 +851,33 @@ object HomeWidgets {
     private val STEP_IDS = intArrayOf(R.id.step0, R.id.step1, R.id.step2, R.id.step3, R.id.step4, R.id.step5, R.id.step6)
     private val STEP_WIDE_IDS = intArrayOf(R.id.stepw0, R.id.stepw1, R.id.stepw2, R.id.stepw3, R.id.stepw4, R.id.stepw5, R.id.stepw6)
 
-    /** How strong the fine light edge is (0..255): about 18% white. */
-    private const val EDGE_ALPHA = 46
+    /** How much lighter the fine edge reads than its card (CIE L*, 0..100). */
+    private const val EDGE_LIFT = 5.0
+
+    /**
+     * The white's alpha (0..255) that lifts [colour] by [EDGE_LIFT] in
+     * perceived lightness: low on the dark colours, where white shows
+     * most, higher on the light ones. Capped so it stays a hairline.
+     */
+    internal fun edgeAlpha(colour: Int): Int {
+        fun lstar(c: Int): Double {
+            fun lin(v: Int): Double {
+                val x = v / 255.0
+                return if (x <= 0.04045) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4)
+            }
+            val y = 0.2126 * lin(c shr 16 and 0xFF) + 0.7152 * lin(c shr 8 and 0xFF) + 0.0722 * lin(c and 0xFF)
+            return if (y > 216.0 / 24389) 116 * Math.cbrt(y) - 16 else y * 24389 / 27
+        }
+        fun over(c: Int, a: Int): Int {
+            fun ch(v: Int) = v + ((255 - v) * a + 127) / 255
+            return (ch(c shr 16 and 0xFF) shl 16) or (ch(c shr 8 and 0xFF) shl 8) or ch(c and 0xFF)
+        }
+        val start = lstar(colour)
+        for (a in 4..EDGE_MAX_ALPHA) if (lstar(over(colour, a)) - start >= EDGE_LIFT) return a
+        return EDGE_MAX_ALPHA
+    }
+
+    private const val EDGE_MAX_ALPHA = 70
 
     /** How faint the Daily colour's corner glyph is (0..255). */
     private const val ART_ALPHA = 46
@@ -826,20 +890,52 @@ object HomeWidgets {
     }
 
     /**
-     * The phone's clock app (its alarms, where any clock lands on
-     * SHOW_ALARMS); this app when no clock answers, so a tap never does
-     * nothing.
+     * The phone's own clock app. The maker's clock first, opened as its icon
+     * opens it: SHOW_ALARMS alone missed older Samsung clocks, and where an
+     * alarm app is also installed it can land there or on a chooser. Then
+     * any clock that answers SHOW_ALARMS; then this app, so a tap never does
+     * nothing. Each package is listed in the manifest's <queries>.
      */
     private fun openClock(context: Context): PendingIntent {
-        val clock = Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val found = try {
-            clock.resolveActivity(context.packageManager) != null
+        val pm = context.packageManager
+        val native = CLOCK_PACKAGES.firstNotNullOfOrNull { pkg ->
+            try {
+                pm.getLaunchIntentForPackage(pkg)
+            } catch (e: Exception) {
+                null
+            }
+        }
+        val clock = (native ?: Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val found = native != null || try {
+            clock.resolveActivity(pm) != null
         } catch (e: Exception) {
             false
         }
         if (!found) return openApp(context)
         return PendingIntent.getActivity(context, 1, clock, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
+
+    /** The makers' own clock apps, most specific first (Google's last: it is on many phones as an extra). */
+    private val CLOCK_PACKAGES = listOf(
+        "com.sec.android.app.clockpackage", // Samsung
+        "com.coloros.alarmclock", // Oppo, realme, OnePlus (ColorOS)
+        "com.oplus.alarmclock", // Oppo, realme, OnePlus (newer)
+        "com.oneplus.deskclock", // OnePlus (OxygenOS)
+        "com.android.BBKClock", // vivo, iQOO
+        "com.vivo.alarmclock", // vivo (some)
+        "com.android.deskclock", // Xiaomi, Redmi, POCO, Huawei, AOSP
+        "com.huawei.deskclock", // Huawei (some)
+        "com.hihonor.deskclock", // Honor
+        "com.transsion.deskclock", // Tecno, Infinix, itel
+        "com.asus.deskclock", // Asus
+        "com.lenovo.deskclock", // Lenovo
+        "com.sonymobile.alarmclock", // Sony
+        "com.htc.android.worldclock", // HTC
+        "com.lge.clock", // LG
+        "com.nothing.clock", // Nothing
+        "com.google.android.deskclock", // Pixel, Motorola, Nokia, Android One
+    )
 
     /**
      * A tap opens the app the way its icon does: through DateEntryActivity,

@@ -269,10 +269,10 @@ class WidgetPalette private constructor(
             // each one's middle stop, which the text roles read against.
             0xFF909EAC.toInt(), // Dawn
             0xFF93A8A9.toInt(), // Morning
-            0xFF8BB9DD.toInt(), // Day
+            0xFF81ACCD.toInt(), // Day
             0xFF72A0B5.toInt(), // Afternoon
             0xFFA7A199.toInt(), // Driftwood
-            0xFFC0A591.toInt(), // Evening
+            0xFFB89E8A.toInt(), // Evening
             0xFFAB937D.toInt(), // Sundown
             0xFF776453.toInt(), // Dusk
             0xFF343030.toInt(), // Night
@@ -718,6 +718,12 @@ object Sky {
         val m = hour * 60 + minute
         val i = STARTS.indexOfLast { it <= m }
         return if (i < 0) NIGHT else ORDER[i]
+    }
+
+    /** A phase's centre colour (its swatch); the night's for "special" or an unknown key. */
+    fun centre(phase: String): Int {
+        val i = ORDER.indexOf(phase).let { if (it < 0) ORDER.size - 1 else it }
+        return WidgetPalette.SWATCHES[WidgetPalette.SOLID_START + WidgetPalette.SOLIDS.size - WidgetPalette.SKY_COUNT + i]
     }
 
     /** The phase now, by the phone's clock. */

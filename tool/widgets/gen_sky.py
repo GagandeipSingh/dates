@@ -13,10 +13,10 @@ SKY = {
     # as One UI's weather card sets it on its light skies (about 2:1).
     'dawn':      ('#FF9CA9B6', '#FF909EAC', '#FF8593A2', 'dawn, 5 to 7: misty blue-grey'),
     'morning':   ('#FF9EB3B4', '#FF93A8A9', '#FF889D9F', 'morning, 7 to 10: misty sea-glass'),
-    'day':       ('#FF98C3E4', '#FF8BB9DD', '#FF7EB0D6', 'day, 10 to 3: sky blue'),
+    'day':       ('#FF8DB5D4', '#FF81ACCD', '#FF75A3C7', 'day, 10 to 3: sky blue'),
     'afternoon': ('#FF7EA9BE', '#FF72A0B5', '#FF6797AD', 'afternoon, 3 to 4:30: sea blue'),
     'driftwood': ('#FFB2ADA5', '#FFA7A199', '#FF9C968D', 'late afternoon, 4:30 to 5: greige'),
-    'evening':   ('#FFCBB09C', '#FFC0A591', '#FFB59A86', 'evening, 5 to 5:30: soft sand'),
+    'evening':   ('#FFC2A895', '#FFB89E8A', '#FFAE9481', 'evening, 5 to 5:30: soft sand'),
     'sundown':   ('#FFB8A08A', '#FFAB937D', '#FF9F8770', 'sundown, 5:30 to 6:30: latte'),
     'dusk':      ('#FF85715F', '#FF776453', '#FF695747', 'dusk, 6:30 to 8: mocha'),
     'night':     ('#FF2B2726', '#FF343030', '#FF4E4542', 'night, 8 to 5: warm charcoal'),
