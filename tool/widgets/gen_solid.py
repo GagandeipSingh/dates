@@ -66,7 +66,7 @@ for name, base in SOLIDS:
     rows.append(f'        intArrayOf({", ".join(ids)}), // {name}')
 # The Daily colour's nine skies (gen_sky.py), offered to keep all day: drawn
 # from their own drawables. Must match the sky entries at the end of SOLIDS.
-for sky in ('dawn', 'morning', 'day', 'afternoon', 'driftwood', 'evening', 'sundown', 'dusk', 'night'):
+for sky in ('dawn', 'morning', 'day', 'afternoon', 'driftwood', 'evening', 'sundown', 'dusk', 'night', 'bay'):
     ids = ', '.join(f'R.drawable.sky_{sky}_{corner}' for corner in CORNERS)
     rows.append(f'        intArrayOf({ids}), // {sky} sky')
 with open(KT, 'w', encoding='utf-8', newline='\n') as f:

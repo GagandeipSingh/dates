@@ -371,7 +371,7 @@ class TodayWidgetTest {
                 val solid = WidgetPalette.isSolid(i)
                 // The light skies are the owner's choice: white on them
                 // at about 2:1, as Samsung sets its weather card.
-                val day = WidgetPalette.SWATCH_NAMES[i] in setOf("Dawn", "Morning", "Day", "Afternoon", "Driftwood", "Evening", "Sundown", "Dusk")
+                val day = WidgetPalette.SWATCH_NAMES[i] in setOf("Dawn", "Morning", "Day", "Afternoon", "Late day", "Evening", "Sundown", "Dusk", "Bay")
                 assertTrue("ink $i dark=$dark", WidgetPalette.contrast(p.ink, p.background) >= if (day) 1.9 else if (solid) 4.5 else 7.0)
                 assertTrue("sub $i dark=$dark", WidgetPalette.contrast(p.sub, p.background) >= if (day) 1.6 else if (solid) 4.0 else 4.5)
                 assertTrue("text $i dark=$dark", WidgetPalette.contrast(p.accentText, p.background) >= if (day) 1.75 else 4.5)
@@ -381,8 +381,8 @@ class TodayWidgetTest {
         assertEquals(WidgetPalette.SWATCHES.size, WidgetPalette.SWATCH_NAMES.size)
         // The picker's Sky row: every Daily phase, dawn to night, and nothing else.
         assertEquals(
-            listOf("Dawn", "Morning", "Day", "Afternoon", "Driftwood", "Evening", "Sundown", "Dusk", "Night"),
-            WidgetPalette.SWATCH_NAMES.takeLast(WidgetPalette.SKY_COUNT),
+            listOf("Dawn", "Morning", "Day", "Afternoon", "Late day", "Evening", "Sundown", "Dusk", "Night"),
+            WidgetPalette.SWATCH_NAMES.subList(WidgetPalette.SKY_START, WidgetPalette.SKY_START + WidgetPalette.SKY_COUNT),
         )
     }
 

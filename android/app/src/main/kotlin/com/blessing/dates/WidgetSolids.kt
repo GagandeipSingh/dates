@@ -23,5 +23,6 @@ internal object WidgetSolids {
         intArrayOf(R.drawable.sky_sundown_default, R.drawable.sky_sundown_round, R.drawable.sky_sundown_soft, R.drawable.sky_sundown_square), // sundown sky
         intArrayOf(R.drawable.sky_dusk_default, R.drawable.sky_dusk_round, R.drawable.sky_dusk_soft, R.drawable.sky_dusk_square), // dusk sky
         intArrayOf(R.drawable.sky_night_default, R.drawable.sky_night_round, R.drawable.sky_night_soft, R.drawable.sky_night_square), // night sky
+        intArrayOf(R.drawable.sky_bay_default, R.drawable.sky_bay_round, R.drawable.sky_bay_soft, R.drawable.sky_bay_square), // bay sky
     )
 }

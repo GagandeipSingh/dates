@@ -267,15 +267,17 @@ class WidgetPalette private constructor(
             0xFF3E5288.toInt(), // Navy
             // The Daily colour's skies, to keep all day (drawn from sky_*):
             // each one's middle stop, which the text roles read against.
-            0xFF909EAC.toInt(), // Dawn
-            0xFF93A8A9.toInt(), // Morning
-            0xFF81ACCD.toInt(), // Day
-            0xFF72A0B5.toInt(), // Afternoon
-            0xFFA7A199.toInt(), // Driftwood
-            0xFFB89E8A.toInt(), // Evening
-            0xFFAB937D.toInt(), // Sundown
-            0xFF776453.toInt(), // Dusk
+            0xFFA2A6AE.toInt(), // Dawn
+            0xFF95B8D6.toInt(), // Morning
+            0xFF8BB9DD.toInt(), // Day
+            0xFF6C9EBC.toInt(), // Afternoon
+            0xFF90A0AD.toInt(), // Driftwood
+            0xFF6F8FA3.toInt(), // Evening
+            0xFF7E8794.toInt(), // Sundown
+            0xFF58678A.toInt(), // Dusk
             0xFF343030.toInt(), // Night
+            // After the skies, so no saved choice moves: picked by hand only.
+            0xFF81ACCD.toInt(), // Bay (a deeper Day blue)
         )
 
         /** The colours a widget can be painted in: the app's seven, three more (soft), then the solids. */
@@ -287,16 +289,26 @@ class WidgetPalette private constructor(
         val SWATCH_NAMES = listOf(
             "Coral", "Ocean", "Iris", "Mint", "Sunset", "Rose", "Graphite", "Teal", "Ochre", "Violet",
             "Periwinkle", "Lavender", "Plum", "Berry", "Clay", "Slate", "Sage", "Moss", "Storm", "Navy",
-            "Dawn", "Morning", "Day", "Afternoon", "Driftwood", "Evening", "Sundown", "Dusk", "Night",
+            "Dawn", "Morning", "Day", "Afternoon", "Late day", "Evening", "Sundown", "Dusk", "Night",
+            "Bay",
         )
 
-        /** The Daily colour's skies, the last entries of [SOLIDS], dawn to night. */
+        /** The Daily colour's skies in [SOLIDS], dawn to night. */
         const val SKY_COUNT = 9
+
+        /** The gradients before the skies in [SOLIDS]. */
+        private const val GRADIENT_COUNT = 10
 
         /** Where the solids start in [SWATCHES]. */
         val SOLID_START = SWATCHES.size - SOLIDS.size
 
         fun isSolid(swatch: Int): Boolean = swatch >= SOLID_START
+
+        /** Where the skies start in [SWATCHES]; the sky-like extras (Bay) follow them. */
+        val SKY_START get() = SOLID_START + GRADIENT_COUNT
+
+        /** The swatches after the nine skies, offered in the Sky group. */
+        val SKY_EXTRAS get() = (SKY_START + SKY_COUNT until SWATCHES.size).toList()
 
         /** One UI's light or dark block, with the app's accent. */
         fun oneUi(dark: Boolean, accentIndex: Int): WidgetPalette {
@@ -723,7 +735,7 @@ object Sky {
     /** A phase's centre colour (its swatch); the night's for "special" or an unknown key. */
     fun centre(phase: String): Int {
         val i = ORDER.indexOf(phase).let { if (it < 0) ORDER.size - 1 else it }
-        return WidgetPalette.SWATCHES[WidgetPalette.SOLID_START + WidgetPalette.SOLIDS.size - WidgetPalette.SKY_COUNT + i]
+        return WidgetPalette.SWATCHES[WidgetPalette.SKY_START + i]
     }
 
     /** The phase now, by the phone's clock. */

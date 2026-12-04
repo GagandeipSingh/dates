@@ -256,9 +256,10 @@ class TodayWidgetSettings : Activity() {
         if (style.background == Background.COLOUR) {
             val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
-            val all = (WidgetPalette.SOLID_START until WidgetPalette.SWATCHES.size).toList()
-            val skies = all.takeLast(WidgetPalette.SKY_COUNT)
-            val solids = all.dropLast(WidgetPalette.SKY_COUNT)
+            val nine = (WidgetPalette.SKY_START until WidgetPalette.SKY_START + WidgetPalette.SKY_COUNT).toList()
+            // Bay sits beside Day, the blue it deepens.
+            val skies = nine.take(3) + WidgetPalette.SKY_EXTRAS + nine.drop(3)
+            val solids = (WidgetPalette.SOLID_START until WidgetPalette.SKY_START).toList()
             val soft = (0 until WidgetPalette.SOLID_START).toList()
             for ((title, group) in listOf("Sky" to skies, "Gradient" to solids, "Soft" to soft)) {
                 colourOptions.addView(groupLabel(title))
