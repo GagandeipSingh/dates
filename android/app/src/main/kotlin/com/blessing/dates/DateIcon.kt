@@ -51,8 +51,17 @@ import java.util.zip.ZipFile
  * throws for an alias, and then deletes the icon (com.bbk.launcher2
  * LauncherLoadManager), so it keeps the static icon. Xiaomi's HyperOS home
  * (AllAppsList.updatePackage: "will be removed due to app component name
- * change") and Oppo/OnePlus/realme's ColorOS home (OplusPackageUpdatedTask:
- * deleteAndBindComponentsRemoved) DELETE it, every day. So any home screen
+ * change") deletes it: traced in com.miui.home RELEASE-4.26.3 (2026-12-08),
+ * updatePackage moves the old entry to `removed`, onRemovePackage deletes
+ * every icon of the package (folders and dock too), and the new entry is
+ * added as a new app at the FIRST EMPTY cell (findEmptyCell), or not at all
+ * in drawer mode without "add new apps". POCO Launcher was seen putting it
+ * in the same cell once (expo/exact issue 1586), which may be that first
+ * empty cell, so it stays static until a POCO phone proves a re-point. Oppo's ColorOS home was read as deleting it
+ * too (OplusPackageUpdatedTask), but on a real Oppo CPH2119 (ColorOS 12.1,
+ * OplusLauncher 12.0.64, 2026-12-08) a pinned icon was re-pointed in place,
+ * with the home screen running and across its restart, so ColorOS is trusted
+ * from that build ([MIN_HOME_BUILD]). So any home screen
  * not proven to keep it gets the static icon: a fixed icon beats one that
  * leaves the home screen at midnight.
  *
@@ -180,6 +189,9 @@ object DateIcon {
         // different fork that adds a second icon or deletes it.
         "com.transsion.hilauncher" to Build.VERSION_CODES.VANILLA_ICE_CREAM,
         "com.transsion.XOSLauncher" to Build.VERSION_CODES.VANILLA_ICE_CREAM,
+        // Oppo/realme/OnePlus ColorOS home: tested on a device, not read
+        // (see the class doc), from the build tested ([MIN_HOME_BUILD]).
+        "com.android.launcher" to Build.VERSION_CODES.S,
     )
 
     /**
@@ -190,6 +202,7 @@ object DateIcon {
     val MIN_HOME_BUILD: Map<String, Long> = mapOf(
         "com.transsion.hilauncher" to 150503039L, // HiOS 15.5.3.039
         "com.transsion.XOSLauncher" to 150602067L, // XOS 15.6.2.067
+        "com.android.launcher" to 12064L, // ColorOS 12.1, OplusLauncher 12.0.64
     )
 
     /** AOSP's home screen, which white-label phones ship in old forks. */

@@ -254,7 +254,8 @@ class DateIconTest {
      * The daily icon only under home screens whose code keeps a pinned icon
      * through a switch, from Android 10 (Android 8 and 9's delete it), and
      * never on Sony on Android 10 (Duolingo's exception) or 11 (a Firefox
-     * report). Xiaomi's and ColorOS's home screens delete the pinned icon,
+     * report). Xiaomi's home screen deletes the pinned icon (ColorOS keeps it,
+     * seen on an Oppo from Android 12),
      * and any home screen not yet read is treated the same.
      */
     @Test
@@ -270,6 +271,8 @@ class DateIconTest {
             // arrives as two broadcasts: only where it is one call (13+).
             "com.asus.launcher" to 33, "com.hihonor.android.launcher" to 33,
             "com.transsion.hilauncher" to 35, "com.transsion.XOSLauncher" to 35,
+            // ColorOS: seen re-pointing in place on an Oppo (Android 12).
+            "com.android.launcher" to 31,
         )
         assertEquals(since, DateIcon.FOLLOWING_HOMES)
         for ((home, from) in since) for (sdk in 29..37) {
@@ -278,7 +281,7 @@ class DateIconTest {
         }
         val keep = listOf("com.google.android.apps.nexuslauncher", "com.android.launcher3")
         val drop = listOf(
-            "com.miui.home", "com.mi.android.globallauncher", "com.android.launcher",
+            "com.miui.home", "com.mi.android.globallauncher", "com.android.launcher#old",
             "com.oppo.launcher", "com.teslacoilsw.launcher", "com.huawei.android.launcher",
             "com.sonymobile.home", "app.lawnchair", "android", "com.bbk.launcher2",
             "com.android.launcher3#old", "com.hihonor.android.launcher.old",
@@ -320,7 +323,10 @@ class DateIconTest {
         assertTrue(src.contains("ApplicationInfo.FLAG_SYSTEM"))
         // Transsion only from the builds read; older or unreadable is static.
         assertEquals(
-            mapOf("com.transsion.hilauncher" to 150503039L, "com.transsion.XOSLauncher" to 150602067L),
+            mapOf(
+                "com.transsion.hilauncher" to 150503039L, "com.transsion.XOSLauncher" to 150602067L,
+                "com.android.launcher" to 12064L,
+            ),
             DateIcon.MIN_HOME_BUILD,
         )
         assertTrue(src.contains("if (homeBuild(context, home) >= MIN_HOME_BUILD.getValue(home)) home else \"\$home#old\""))

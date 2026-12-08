@@ -228,6 +228,7 @@ object HomeWidgets {
                 Log.w(TAG, "widget refresh failed", e)
             }
         }
+        IconWidget.refreshAll(context)
         bookSky(context)
     }
 
@@ -267,9 +268,9 @@ object HomeWidgets {
     /** Whether any of the app's widgets is on a home screen. */
     fun placed(context: Context): Boolean = try {
         val manager = AppWidgetManager.getInstance(context)
-        manager != null && WidgetKind.entries.any {
+        manager != null && (WidgetKind.entries.any {
             manager.getAppWidgetIds(ComponentName(context, providerClass(it))).isNotEmpty()
-        }
+        } || IconWidget.placed(context))
     } catch (e: Exception) {
         false
     }

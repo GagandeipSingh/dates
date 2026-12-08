@@ -44,6 +44,8 @@
     <string name="widget_upcoming_label">Coming up</string>
     <string name="widget_upcoming_description">Days to the weekend, next month, New Year and leap day</string>
     <string name="widget_time_label">Time</string>
+    <string name="widget_icon_label">Date icon</string>
+    <string name="widget_icon_description">The app icon with today\'s date</string>
     <string name="widget_time_description">The time and date in your Daily colour</string>
     <!-- The widget list's sample count, as the home screen draws it: the
          number large, its unit about a third the size (four smalls, 0.8 each). -->

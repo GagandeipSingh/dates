@@ -122,6 +122,19 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/time_widget" />
         </receiver>
+        <!-- "Date icon" (IconWidget.kt): today's app icon, 1 x 1, for home
+             screens whose launcher icon cannot follow the date. -->
+        <receiver
+            android:name=".IconWidget"
+            android:exported="false"
+            android:label="@string/widget_icon_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/icon_widget" />
+        </receiver>
         <!-- Their settings (Background, Corners, Transparency, Match dark mode).
              Exported because the home screen opens it; it acts only on a
              widget that is this app's (TodayWidgetSettings.onCreate). Its
