@@ -273,9 +273,11 @@ class DateIconTest {
             "com.transsion.hilauncher" to 35, "com.transsion.XOSLauncher" to 35,
             // ColorOS: seen re-pointing in place on an Oppo (Android 12).
             "com.android.launcher" to 31,
+            // Lawnchair: seen re-pointing in place on a Galaxy J2 Core (8.1).
+            "app.lawnchair.play" to 26, "app.lawnchair" to 26,
         )
         assertEquals(since, DateIcon.FOLLOWING_HOMES)
-        for ((home, from) in since) for (sdk in 29..37) {
+        for ((home, from) in since) for (sdk in 24..37) {
             val want = if (sdk >= from) today else DateIcon.DEFAULT_ALIAS
             assertEquals("$home on $sdk", want, DateIcon.targetFor("Google", sdk, home, day))
         }
@@ -283,7 +285,7 @@ class DateIconTest {
         val drop = listOf(
             "com.miui.home", "com.mi.android.globallauncher", "com.android.launcher#old",
             "com.oppo.launcher", "com.teslacoilsw.launcher", "com.huawei.android.launcher",
-            "com.sonymobile.home", "app.lawnchair", "android", "com.bbk.launcher2",
+            "com.sonymobile.home", "app.lawnchair#old", "ch.deletescape.lawnchair.plah", "android", "com.bbk.launcher2",
             "com.android.launcher3#old", "com.hihonor.android.launcher.old",
             "com.transsion.hilauncher#old", "com.transsion.XOSLauncher#old", "com.transsion.itel.launcher",
             "net.oneplus.launcher", "com.zte.mifavor.launcher",
@@ -326,6 +328,7 @@ class DateIconTest {
             mapOf(
                 "com.transsion.hilauncher" to 150503039L, "com.transsion.XOSLauncher" to 150602067L,
                 "com.android.launcher" to 12064L,
+                "app.lawnchair.play" to 1500020300L, "app.lawnchair" to 1500020300L,
             ),
             DateIcon.MIN_HOME_BUILD,
         )

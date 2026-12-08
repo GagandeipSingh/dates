@@ -90,7 +90,9 @@ import java.util.zip.ZipFile
  *    Recents when the entry that opened it is switched off, so the entries
  *    open DateEntryActivity, which re-roots the task on DatesActivity, and
  *    Recents gets today's icon from [withTodaysIcon] instead.
- *  - Below Android 10 the static entry stays. Android 8 and 9's home
+ *  - Below Android 10 the static entry stays, except under Lawnchair,
+ *    which ships its own newer home-screen code (tested on Android 8.1).
+ *    Android 8 and 9's own home
  *    screens DELETE a pinned icon whose entry is switched off (Launcher3
  *    android-9.0.0_r1 PackageUpdatedTask: deleteAndBindComponentsRemoved;
  *    the re-pointing came in Android 10), and announce a change only 10 s
@@ -192,6 +194,13 @@ object DateIcon {
         // Oppo/realme/OnePlus ColorOS home: tested on a device, not read
         // (see the class doc), from the build tested ([MIN_HOME_BUILD]).
         "com.android.launcher" to Build.VERSION_CODES.S,
+        // Lawnchair (Play and GitHub/F-Droid builds, one code base): tested
+        // on a Galaxy J2 Core (Android 8.1, Lawnchair 15 Beta 3, 2026-12-08).
+        // It carries its own modern Launcher3 code, so it re-points a pinned
+        // icon in place, across its restart, even on Android 8: the only home
+        // screens allowed below Android 10 (see the class doc).
+        "app.lawnchair.play" to Build.VERSION_CODES.O,
+        "app.lawnchair" to Build.VERSION_CODES.O,
     )
 
     /**
@@ -203,6 +212,8 @@ object DateIcon {
         "com.transsion.hilauncher" to 150503039L, // HiOS 15.5.3.039
         "com.transsion.XOSLauncher" to 150602067L, // XOS 15.6.2.067
         "com.android.launcher" to 12064L, // ColorOS 12.1, OplusLauncher 12.0.64
+        "app.lawnchair.play" to 1500020300L, // Lawnchair 15 Beta 3
+        "app.lawnchair" to 1500020300L,
     )
 
     /** AOSP's home screen, which white-label phones ship in old forks. */
@@ -249,10 +260,13 @@ object DateIcon {
         daily: Boolean = true,
     ): String? {
         if (!daily) return DEFAULT_ALIAS
-        if (sdk < Build.VERSION_CODES.Q) return DEFAULT_ALIAS
+        val h = home?.trim()?.takeIf { it.isNotEmpty() }
+        val from = h?.let { FOLLOWING_HOMES[it] }
+        // Below Android 10 only a home screen proven there (from < Q).
+        if (sdk < Build.VERSION_CODES.Q && (from == null || from >= Build.VERSION_CODES.Q)) return DEFAULT_ALIAS
         if (STATIC_ON[manufacturer?.trim()?.lowercase()]?.contains(sdk) == true) return DEFAULT_ALIAS
-        val h = home?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-        val from = FOLLOWING_HOMES[h] ?: return DEFAULT_ALIAS
+        if (h == null) return null
+        if (from == null) return DEFAULT_ALIAS
         return if (sdk >= from) aliasFor(cal) else DEFAULT_ALIAS
     }
 
