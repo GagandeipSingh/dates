@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press shortcut on Android 7.1 (no adaptive icons): a round tile. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#1E7BF2" />
+            <size android:width="48dp" android:height="48dp" />
+        </shape>
+    </item>
+    <item android:drawable="@drawable/wi_hourglass" android:top="13dp" android:bottom="13dp" android:left="13dp" android:right="13dp" />
+</layer-list>

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'state/app_update.dart';
+import 'state/launch.dart';
 import 'state/settings.dart';
 import 'state/today.dart';
 import 'ui/home.dart';
@@ -51,6 +52,8 @@ Future<void> main() async {
       return showUpdateReady(context);
     }
     ..start();
+  // The icon's long-press shortcuts and reminder taps open their page.
+  listenForLaunches(DatesApp.navigatorKey);
 }
 
 class DatesApp extends StatelessWidget {

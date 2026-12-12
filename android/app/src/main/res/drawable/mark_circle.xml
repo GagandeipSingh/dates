@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A Coming up month mark, 21dp, white and coloured in code. A plain shape,
+     never a layer-list: ColorOS recolours a layer-list in a dark widget (the
+     orange circle drew brown), a plain shape it leaves alone. Placed by the
+     image's padding. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <solid android:color="#FFFFFFFF" />
+    <size android:width="21dp" android:height="21dp" />
+</shape>

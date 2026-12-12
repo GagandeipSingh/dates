@@ -100,6 +100,7 @@ class TodayWidgetSettings : Activity() {
                 cornersChosen = it.getBoolean(KEY_CORNERS_SET),
                 textScale = it.getInt(KEY_TEXT, 100),
                 roundness = it.getInt(KEY_ROUND, -1),
+                daily = it.getInt(KEY_DAILY, 0),
             )
         } ?: WidgetStyle.load(this, widgetId, kind)
 
@@ -199,6 +200,7 @@ class TodayWidgetSettings : Activity() {
         outState.putBoolean(KEY_MATCH, style.matchDarkMode)
         outState.putInt(KEY_TEXT, style.textScale)
         outState.putInt(KEY_ROUND, style.roundness)
+        outState.putInt(KEY_DAILY, style.daily)
     }
 
     private fun update(next: WidgetStyle) {
@@ -227,7 +229,7 @@ class TodayWidgetSettings : Activity() {
             val icon: Drawable = when (bg) {
                 // Today's own Daily gradient; its corner (36dp) rounds a
                 // 38dp image into a circle.
-                Background.DAILY -> getDrawable(Look.dailyDrawable(dailyKey(today), 10))!!.mutate()
+                Background.DAILY -> getDrawable(Look.dailyDrawable(dailyKey(today), 10, style.daily))!!.mutate()
                 Background.WALLPAPER -> circle(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) getColor(android.R.color.system_accent1_100) else 0xFFD6E3FF.toInt(),
                 )
@@ -252,7 +254,24 @@ class TodayWidgetSettings : Activity() {
         // as its gradient; then the soft colours, each dot drawn as the pale
         // card it gives, so the kinds never look alike.
         colourOptions.removeAllViews()
-        colourOptions.visibility = if (style.background == Background.COLOUR) View.VISIBLE else View.GONE
+        colourOptions.visibility = if (style.background == Background.COLOUR || style.background == Background.DAILY) View.VISIBLE else View.GONE
+        // Daily: its kinds, each dot drawn in its daytime colour. At night
+        // every kind is a deep near-black, so the hour's own colour would draw
+        // four alike dots; the preview above shows this hour.
+        if (style.background == Background.DAILY) {
+            colourOptions.addView(groupLabel("Daily colour"))
+            val line = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            DAILY_LABELS.forEachIndexed { i, name ->
+                // Each kind at the hour that is most its own: Golden as blue
+                // sky with its gold glow, the rest by day (clouds, Summer white).
+                val phase = if (WidgetDaily.KINDS.getOrNull(i - 1) == "golden") Sky.AFTERNOON else Sky.DAY
+                val fill = dot(getDrawable(Look.dailyDrawable(phase, 10, i))!!)
+                // Named under each dot, as the backgrounds are: four colours
+                // alone do not say which is which.
+                line.addView(choice(fill, name, i == style.daily, accent, round = true) { update(style.copy(daily = i)) })
+            }
+            colourOptions.addView(line)
+        }
         if (style.background == Background.COLOUR) {
             val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
                 Configuration.UI_MODE_NIGHT_YES
@@ -359,6 +378,19 @@ class TodayWidgetSettings : Activity() {
      * the ink colour (sub when not chosen). The whole column is the target,
      * 48dp and more, and TalkBack reads it as a selected or plain button.
      */
+    /**
+     * [d] drawn as a widget-sized square and cut to a circle: a layered sky
+     * (Cloudy's clouds) has no square size of its own, so drawn straight into
+     * a dot it was squashed to a pill, its clouds out of proportion.
+     */
+    private fun dot(d: Drawable): Drawable {
+        val px = dp(120f).roundToInt()
+        val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+        d.setBounds(0, 0, px, px)
+        d.draw(android.graphics.Canvas(bmp))
+        return androidx.core.graphics.drawable.RoundedBitmapDrawableFactory.create(resources, bmp).apply { isCircular = true }
+    }
+
     private fun choice(
         image: Drawable,
         label: String,
@@ -465,7 +497,22 @@ class TodayWidgetSettings : Activity() {
     private fun previewSizeDp(): Pair<Float, Float> {
         val (wDp, hDp) = widgetSizeDp()
         val stageW = resources.displayMetrics.widthPixels / resources.displayMetrics.density - 32f - 32f
-        return min(wDp, stageW) to min(hDp, 206f)
+        // ColorOS can report a one-row widget far shorter than it is drawn
+        // (48dp for a row drawn about 95dp tall), which clipped the preview's
+        // inner card to a strip, a widget that is not on the home screen. A
+        // row is never shorter than this on a phone.
+        val h = if (hDp < ROW_PREVIEW_MIN_H) ROW_PREVIEW_H else hDp
+        // The widget's OWN size picks the layout, never the stage's: clamping
+        // first turned a 320dp row into a 296dp one and drew the narrower
+        // layout (a Week card where the home screen shows the Year). A
+        // widget wider than the stage is drawn at its size and scaled down.
+        return wDp to min(h, 206f)
+    }
+
+    /** How much the preview is scaled down to fit the stage (1 when it fits). */
+    private fun previewScale(w: Float): Float {
+        val stageW = resources.displayMetrics.widthPixels / resources.displayMetrics.density - 32f - 32f
+        return if (w > stageW) stageW / w else 1f
     }
 
     private fun previewShape(): HomeWidgets.Shape = previewSizeDp().let { (w, h) -> HomeWidgets.shapeFor(kind, w, h) }
@@ -473,13 +520,26 @@ class TodayWidgetSettings : Activity() {
     private fun renderPreview() {
         val (w, h) = previewSizeDp()
         val shape = HomeWidgets.shapeFor(kind, w, h)
-        val views = HomeWidgets.build(this, kind, shape, HomeWidgets.today(this), AppLook.read(this), style)
+        // The pair is two widgets side by side, never one row of its own: a
+        // plain build drew a single date row with a week card, a widget that
+        // does not exist.
+        val views = if (kind == WidgetKind.PAIR) {
+            HomeWidgets.pairOf(this, HomeWidgets.today(this), AppLook.read(this), style,
+                java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), 0f)
+        } else {
+            HomeWidgets.build(this, kind, shape, HomeWidgets.today(this), AppLook.read(this), style)
+        }
         preview.removeAllViews()
         try {
             val v = views.apply(applicationContext, preview)
             // The preview is a picture: a tap on it must not open the app.
             disableClicks(v)
-            preview.addView(v, FrameLayout.LayoutParams(dp(w).roundToInt(), dp(h).roundToInt()))
+            val scale = previewScale(w)
+            v.pivotX = 0f; v.pivotY = 0f; v.scaleX = scale; v.scaleY = scale
+            // The frame takes the scaled size, so the stage centres what is seen.
+            val frame = FrameLayout(this)
+            frame.addView(v, FrameLayout.LayoutParams(dp(w).roundToInt(), dp(h).roundToInt()))
+            preview.addView(frame, FrameLayout.LayoutParams(dp(w * scale).roundToInt(), dp(h * scale).roundToInt()).apply { gravity = android.view.Gravity.CENTER })
         } catch (e: Exception) {
             // A preview is never worth losing the settings over.
         }
@@ -496,11 +556,17 @@ class TodayWidgetSettings : Activity() {
         if (options != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             @Suppress("DEPRECATION")
             val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
-            val portrait = resources.configuration.orientation != Configuration.ORIENTATION_LANDSCAPE
-            // The launcher lists the size for each orientation; the first is
-            // portrait on a phone. Take the one for the way the phone is held.
-            val pick = sizes?.let { if (portrait) it.firstOrNull() else it.lastOrNull() }
-            if (pick != null && pick.width > 0 && pick.height > 0) return pick.width to pick.height
+            // ColorOS reports sizes from a stale grid (a 320 x 183 widget as
+            // 532 x 101 and 252 x 216, measured on an Oppo, 2026-12-12), and
+            // the launcher picks the layout by the size it really draws. The
+            // widest width (never past the screen) and the tallest height
+            // pick the layout the home screen shows; the first entry alone
+            // drew a one-row date where the home screen has the month.
+            val fit = sizes?.filter { it.width > 0 && it.height > 0 }
+            if (!fit.isNullOrEmpty()) {
+                val screenW = resources.displayMetrics.widthPixels / resources.displayMetrics.density - 40f
+                return min(fit.maxOf { it.width }, screenW) to fit.maxOf { it.height }
+            }
         }
         val w = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
         val h = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) ?: 0
@@ -508,6 +574,7 @@ class TodayWidgetSettings : Activity() {
         return when (kind) {
             WidgetKind.UPCOMING -> 320f to 170f
             WidgetKind.TIME -> 170f to 94f
+            WidgetKind.PAIR -> 340f to 94f
             else -> 170f to 170f
         }
     }
@@ -578,6 +645,14 @@ class TodayWidgetSettings : Activity() {
         const val KEY_MATCH = "match"
         const val KEY_TEXT = "text"
         const val KEY_ROUND = "round"
+        const val KEY_DAILY = "daily"
+
+        /** Below this reported height (dp) a row is drawn at [ROW_PREVIEW_H] in the preview. */
+        const val ROW_PREVIEW_MIN_H = 72f
+        const val ROW_PREVIEW_H = 92f
+
+        /** The Daily colour's kinds, in [WidgetStyle.daily]'s order. */
+        val DAILY_LABELS = listOf("Blue", "Clear", "Cloudy", "Misty", "Golden", "Summer")
 
         /** Where the slider rests on the phone's own corners (about Android's own radius). */
         const val SYSTEM_STEP = 6

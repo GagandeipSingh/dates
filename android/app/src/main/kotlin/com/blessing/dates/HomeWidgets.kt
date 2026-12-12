@@ -46,6 +46,17 @@ abstract class DatesWidget(private val kind: WidgetKind) : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         for (id in ids) HomeWidgets.draw(context, manager, id, kind)
+        // A launcher (ColorOS seen) draws a just-placed widget before it
+        // knows the widget's size, so it picks the wrong layout until a
+        // resize. Draw again once it has laid the widget out.
+        val pending = goAsync()
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        for (delay in longArrayOf(400L, 1500L)) {
+            handler.postDelayed({
+                for (id in ids) HomeWidgets.draw(context, manager, id, kind)
+                if (delay == 1500L) pending.finish()
+            }, delay)
+        }
     }
 
     override fun onAppWidgetOptionsChanged(
@@ -87,8 +98,13 @@ class DateWidget : DatesWidget(WidgetKind.DATE)
 /** "Coming up": One UI's forecast widget. */
 class UpcomingWidget : DatesWidget(WidgetKind.UPCOMING)
 
+/** "Next two weeks": the nearest date over the next fourteen days. */
+
 /** "Time": One UI's clock widget, in the app's colours. */
 class TimeWidget : DatesWidget(WidgetKind.TIME)
+
+/** "Date & time": Today's row and Time's row in one widget, each its own card. */
+class PairWidget : DatesWidget(WidgetKind.PAIR)
 
 object HomeWidgets {
     private const val TAG = "HomeWidgets"
@@ -111,7 +127,7 @@ object HomeWidgets {
     const val DATE_WIDE_MIN_W = 300f
 
     /** From this width the month grid's numbers stand apart. */
-    const val GRID_MIN_W = 140f
+    const val GRID_MIN_W = 115f
 
     /** From this height a square widget also has room for the week. */
     const val SQUARE_MIN_H = 175f
@@ -137,14 +153,28 @@ object HomeWidgets {
     /** From this height (three rows, a launcher's forced size) a wide widget takes its large design. */
     const val BIG_MIN_H = 230f
 
+
     /** From this height "Coming up" has room for its header over the cards. */
     const val UPCOMING_HEADER_H = 150f
+
+    /**
+     * From this height (a 4-column grid's taller cells, or a resize) "Coming
+     * up" takes its roomy twin, so the month grows instead of floating in space.
+     */
+    const val UPCOMING_TALL_H = 250f
+
+    /** From this width (three columns) the small Date takes roomier sides. */
+    const val WEEK_ROOMY_MIN_W = 170f
+
+    /** From this height (two rows of a 5 x 5 grid) "Coming up" takes a size-up month. */
+    const val UPCOMING_MID_H = 205f
 
     fun providerClass(kind: WidgetKind): Class<out DatesWidget> = when (kind) {
         WidgetKind.TODAY -> TodayWidget::class.java
         WidgetKind.DATE -> DateWidget::class.java
         WidgetKind.UPCOMING -> UpcomingWidget::class.java
         WidgetKind.TIME -> TimeWidget::class.java
+        WidgetKind.PAIR -> PairWidget::class.java
     }
 
     fun kindOf(className: String): WidgetKind? =
@@ -166,15 +196,19 @@ object HomeWidgets {
         PAGE(0f, TALL_MIN_H, R.layout.widget_tiny),
         /** The date over this week: the month would crowd a cell this size. */
         WEEK(GRID_MIN_W, TALL_MIN_H, R.layout.widget_week),
+        /** Three columns and wider: the wide layout, the date beside the month so nothing floats. */
+        WEEK_ROOMY(WEEK_ROOMY_MIN_W, TALL_MIN_H, R.layout.widget_week_wide),
         WEEK_WIDE(DATE_WIDE_MIN_W, WEEK_WIDE_MIN_H, R.layout.widget_week_wide),
         DATE(GRID_MIN_W, MONTH_MIN_H, R.layout.widget_date),
         DATE_WIDE(DATE_WIDE_MIN_W, MONTH_WIDE_MIN_H, R.layout.widget_date_wide),
         /** Too narrow for the list (a size a launcher can force): the nearest day alone. */
         UPCOMING_ONE(0f, 0f, R.layout.widget_upcoming_one),
-        UPCOMING_S(UPCOMING_MIN_W, 0f, R.layout.widget_upcoming),
+        UPCOMING_S(UPCOMING_MIN_W, 0f, R.layout.widget_upcoming_strip),
         UPCOMING(UPCOMING_MIN_W, UPCOMING_HEADER_H, R.layout.widget_upcoming),
-        /** Three rows and more (a size a launcher can force): the nearest large, the rest as cards under it. */
-        UPCOMING_BIG(DATE_WIDE_MIN_W, BIG_MIN_H, R.layout.widget_upcoming_big),
+        /** Two rows of a 5 x 5 grid: a size up from the compact month. */
+        UPCOMING_MID(UPCOMING_MIN_W, UPCOMING_MID_H, R.layout.widget_upcoming_mid),
+        /** Tall cells: the same month and list, roomier. */
+        UPCOMING_TALL(UPCOMING_MIN_W, UPCOMING_TALL_H, R.layout.widget_upcoming_tall),
         /** The time one row high; with the width, the nearest coming-up day beside it. */
         /** One column (a size a launcher can force): the time alone, as large as fits. */
         TIME_TINY(0f, 0f, R.layout.widget_time_tiny),
@@ -193,8 +227,9 @@ object HomeWidgets {
         // widget's own limits (one column, three rows and more), so a forced
         // size gets a layout designed for it rather than a stretched one.
         WidgetKind.TODAY -> listOf(Shape.TINY, Shape.TINY_TALL, Shape.ROW, Shape.ROW_WIDE, Shape.TODAY_S, Shape.TODAY, Shape.TODAY_WIDE, Shape.TODAY_BIG)
-        WidgetKind.DATE -> listOf(Shape.TINY, Shape.TINY_TALL, Shape.ROW, Shape.ROW_WIDE, Shape.PAGE, Shape.WEEK, Shape.WEEK_WIDE, Shape.DATE, Shape.DATE_WIDE)
-        WidgetKind.UPCOMING -> listOf(Shape.UPCOMING_ONE, Shape.UPCOMING_S, Shape.UPCOMING, Shape.UPCOMING_BIG)
+        WidgetKind.DATE -> listOf(Shape.TINY, Shape.TINY_TALL, Shape.ROW, Shape.ROW_WIDE, Shape.PAGE, Shape.WEEK, Shape.WEEK_ROOMY, Shape.WEEK_WIDE, Shape.DATE, Shape.DATE_WIDE)
+        WidgetKind.UPCOMING -> listOf(Shape.UPCOMING_ONE, Shape.UPCOMING_S, Shape.UPCOMING, Shape.UPCOMING_MID, Shape.UPCOMING_TALL)
+        WidgetKind.PAIR -> listOf(Shape.ROW)
         WidgetKind.TIME -> listOf(Shape.TIME_TINY, Shape.TIME_ROW, Shape.TIME_ROW_WIDE, Shape.TIME_S, Shape.TIME, Shape.TIME_WIDE)
     }
 
@@ -253,7 +288,13 @@ object HomeWidgets {
                 val now = System.currentTimeMillis()
                 val zone = java.util.TimeZone.getDefault()
                 // The sky's turns, and the Time widget's part of the day.
-                val at = minOf(Sky.nextChange(now, zone), DayPart.nextChange(now, zone))
+                // And on the hour, for the Time row's "hours left".
+                val hour = java.util.Calendar.getInstance(zone).apply {
+                    timeInMillis = now
+                    add(java.util.Calendar.HOUR_OF_DAY, 1)
+                    set(java.util.Calendar.MINUTE, 0); set(java.util.Calendar.SECOND, 0); set(java.util.Calendar.MILLISECOND, 0)
+                }.timeInMillis
+                val at = minOf(Sky.nextChange(now, zone), DayPart.nextChange(now, zone), hour)
                 am.setAndAllowWhileIdle(android.app.AlarmManager.RTC, at, pi)
             } else {
                 am.cancel(pi)
@@ -298,17 +339,71 @@ object HomeWidgets {
     ): RemoteViews {
         val facts = today(context)
         val app = AppLook.read(context)
-        fun made(shape: Shape) = build(context, kind, shape, facts, app, style, hour)
+        if (kind == WidgetKind.PAIR) return pair(context, facts, app, style, hour)
+        fun made(shape: Shape, band: Float = 0f) = build(context, kind, shape, facts, app, style, hour, band)
         val shapes = shapes(kind)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && shapes.size > 1) {
-            return RemoteViews(
-                shapes.associate { shape ->
-                    SizeF(shape.width.coerceAtLeast(40f), shape.height.coerceAtLeast(40f)) to made(shape)
-                },
-            )
+            val map = LinkedHashMap<SizeF, RemoteViews>()
+            fun key(w: Float, h: Float) = SizeF(w.coerceAtLeast(40f), h.coerceAtLeast(40f))
+            for (shape in shapes) {
+                // A layout made for a 5 x 5 grid's height (two rows) is only
+                // ever used there: it carries that grid's band itself.
+                val own = TALL_CELLS.firstOrNull { (tall, _) -> shape.height >= tall && shape.height < tall + 20f }
+                map[key(shape.width, shape.height)] = made(shape, own?.second ?: 0f)
+            }
+            // A 5 x 5 grid's tall cells get the banded card as its own size, so
+            // the launcher picks it by the size it really has: the size it
+            // reports to the app goes stale when the grid changes. The launcher
+            // takes the largest fitting size by AREA, so a banded entry is left
+            // out where it would outrank a layout made for a taller cell (a
+            // one-row layout beating the week at four columns by two rows).
+            for ((tall, band) in TALL_CELLS) for (shape in shapes) {
+                if (shape.height >= tall || shapeFor(kind, shape.width, tall) != shape) continue
+                val area = shape.width.coerceAtLeast(40f) * tall
+                val outranks = shapes.any { other ->
+                    // Not a one-column fallback (width 0): a real layout for a taller cell.
+                    other.width >= 100f && other.height > shape.height &&
+                        other.width * other.height.coerceAtLeast(40f) < area
+                }
+                if (!outranks) map.putIfAbsent(key(shape.width, tall), made(shape, band))
+            }
+            return RemoteViews(map)
         }
         val (w, h) = reportedSize(context, kind, options)
         return made(shapeFor(kind, w, h))
+    }
+
+    /**
+     * Cell heights (dp) only a 5 x 5 grid reaches (one row about 100, two
+     * about 216; a 5 x 6 grid's are about 83 and 180), each with the
+     * see-through band above and below the card there.
+     */
+    private val TALL_CELLS = listOf(96f to 10f, 205f to 24f)
+
+    /**
+     * "Date & time": Today's one-row widget and Time's, each drawn exactly as
+     * it is alone, side by side with a transparent gap, so one widget across
+     * the row reads as two (half a 5-column row each). Each half keeps its
+     * own corners and its own tap (the app, the clock).
+     */
+    private fun pair(context: Context, f: TodayFacts, app: AppLook, style: WidgetStyle, hour: Int): RemoteViews {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return RemoteViews(mapOf(
+                SizeF(ROW_MIN_W, 40f) to pairOf(context, f, app, style, hour, 0f),
+                SizeF(ROW_MIN_W, TALL_CELLS[0].first) to pairOf(context, f, app, style, hour, TALL_CELLS[0].second),
+            ))
+        }
+        return pairOf(context, f, app, style, hour, 0f)
+    }
+
+    /** The pair drawn once, Today's row beside Time's (the settings preview draws this too). */
+    fun pairOf(context: Context, f: TodayFacts, app: AppLook, style: WidgetStyle, hour: Int, band: Float): RemoteViews {
+        val rv = RemoteViews(context.packageName, R.layout.widget_pair)
+        rv.removeAllViews(R.id.pair_start)
+        rv.removeAllViews(R.id.pair_end)
+        rv.addView(R.id.pair_start, build(context, WidgetKind.TODAY, Shape.ROW, f, app, style, hour, band))
+        rv.addView(R.id.pair_end, build(context, WidgetKind.TIME, Shape.TIME_ROW, f, app, style, hour, band))
+        return rv
     }
 
     /**
@@ -395,7 +490,7 @@ object HomeWidgets {
     /** The wide layouts, which take Soft corners unless the user chose others. */
     fun isWide(shape: Shape): Boolean = shape in WIDE_SHAPES
 
-    private val WIDE_SHAPES = setOf(Shape.ROW_WIDE, Shape.TODAY_WIDE, Shape.WEEK_WIDE, Shape.DATE_WIDE, Shape.UPCOMING_S, Shape.UPCOMING, Shape.TIME_ROW_WIDE, Shape.TIME_WIDE, Shape.TODAY_BIG, Shape.UPCOMING_BIG)
+    private val WIDE_SHAPES = setOf(Shape.ROW_WIDE, Shape.TODAY_WIDE, Shape.WEEK_WIDE, Shape.DATE_WIDE, Shape.UPCOMING_S, Shape.UPCOMING, Shape.TIME_ROW_WIDE, Shape.TIME_WIDE, Shape.TODAY_BIG, Shape.UPCOMING_MID, Shape.UPCOMING_TALL)
 
     fun build(
         context: Context,
@@ -405,10 +500,17 @@ object HomeWidgets {
         app: AppLook,
         saved: WidgetStyle,
         hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
+        bandDp: Float = 0f,
     ): RemoteViews {
         val style = saved.drawnAt(isWide(shape))
-        val layout = WidgetIds.TEXT[style.textScale]?.get(shape.layout) ?: shape.layout
+        // A card made shorter by the band (a 5 x 5 grid) takes its text a step
+        // smaller, so it reads as a 5 x 6 grid's does.
+        val steps = listOf(90, 100, 110, 120, 130)
+        val scale = if (bandDp >= 4f) steps.getOrElse(steps.indexOf(style.textScale) - 1) { 90 } else style.textScale
+        val layout = (if (scale == 100) null else WidgetIds.TEXT[scale]?.get(shape.layout)) ?: shape.layout
         val rv = RemoteViews(context.packageName, layout)
+        val bandPx = (bandDp * context.resources.displayMetrics.density).toInt()
+        rv.setViewPadding(R.id.inset, 0, bandPx, 0, bandPx)
         val look = Look.of(style, app, f, hour)
         val nowDark = style.dark(phoneDark(context))
         val s = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -524,7 +626,7 @@ object HomeWidgets {
                 val base = if (style.background == Background.DAILY) {
                     val cal = Calendar.getInstance()
                     val minute = if (cal.get(Calendar.HOUR_OF_DAY) == hour) cal.get(Calendar.MINUTE) else 0
-                    Sky.centre(Sky.phase(hour, minute))
+                    Sky.centre(Sky.phase(hour, minute), style.daily)
                 } else {
                     WidgetPalette.SWATCHES[style.colour]
                 }
@@ -553,6 +655,30 @@ object HomeWidgets {
             }
         }
 
+        // A day's mark (today's circle, a date's dot) as pixels in an image IN
+        // FRONT of its number: ColorOS's dark mode darkens whatever sits behind
+        // text in a dark widget (the orange today circle drew brown). top/bottom
+        // place it (the image's padding); label is today's number, drawn in the
+        // circle, while the cell's own text is cleared and kept for TalkBack.
+        fun resolve(c: Paint) = when (c) {
+            is Paint.Fixed -> if (nowDark) c.dark else c.light
+            is Paint.Res -> context.getColor(c.res)
+        }
+
+        fun markAt(markId: Int, sizeDp: Int, colour: Paint, top: Int = 0, bottom: Int = 0,
+                   cell: Int = 0, label: String? = null, labelSp: Float = 0f, ink: Paint? = null) {
+            val dm = context.resources.displayMetrics
+            rv.setViewVisibility(markId, View.VISIBLE)
+            rv.setImageViewBitmap(markId, dotBitmap((sizeDp * dm.density).toInt(), resolve(colour), label, labelSp * dm.scaledDensity, ink?.let(::resolve) ?: 0))
+            rv.setViewPadding(markId, 0, (top * dm.density).toInt(), 0, (bottom * dm.density).toInt())
+            if (label != null && cell != 0) {
+                rv.setTextViewText(cell, "")
+                rv.setContentDescription(cell, label)
+            }
+        }
+
+        fun unmark(markId: Int) = rv.setViewVisibility(markId, View.GONE)
+
         // The month, as a calendar widget draws it: the weekday initials, then
         // the weeks (five or six), today circled in the accent.
         fun month() {
@@ -570,9 +696,11 @@ object HomeWidgets {
                 val d = i - offset + 1
                 val today = d == f.day
                 rv.setTextViewText(cell, if (d in 1..days) "$d" else "")
-                paint(cell, if (today) look.onAccent else look.ink, image = false)
-                rv.setInt(cell, "setBackgroundResource", if (today) R.drawable.cal_today else 0)
-                if (today) tintBackground(cell, look.accent)
+                rv.setContentDescription(cell, null)
+                paint(cell, look.ink, image = false)
+                rv.setInt(cell, "setBackgroundResource", 0)
+                if (today) markAt(WidgetIds.MARKS[i], 21, look.accent, cell = cell, label = "$d", labelSp = 12f, ink = look.onAccent)
+                else unmark(WidgetIds.MARKS[i])
             }
         }
 
@@ -596,9 +724,50 @@ object HomeWidgets {
                 val cell = WidgetIds.WEEK_DAYS[i]
                 val today = i == idx
                 rv.setTextViewText(cell, "$shown")
-                paint(cell, if (today) look.onAccent else if (d in 1..days) look.ink else look.sub, image = false)
-                rv.setInt(cell, "setBackgroundResource", if (today) R.drawable.cal_today else 0)
-                if (today) tintBackground(cell, look.accent)
+                rv.setContentDescription(cell, null)
+                paint(cell, if (d in 1..days) look.ink else look.sub, image = false)
+                rv.setInt(cell, "setBackgroundResource", 0)
+                val snug = shape == Shape.WEEK
+                if (today) markAt(WidgetIds.WEEK_MARKS[i], if (snug) 17 else 21, look.accent, cell = cell, label = "$shown",
+                    labelSp = if (snug) 9.5f else 12.5f, ink = look.onAccent)
+                else unmark(WidgetIds.WEEK_MARKS[i])
+            }
+        }
+
+        // A date's own colour: a mark is only a mark if it differs.
+        fun colourOf(row: TodayFacts.Upcoming): Paint =
+            Paint.Fixed(if (row.colour != 0) row.colour else Look.ICON_COLOURS[0])
+
+        fun far(days: Int) = when (days) {
+            0 -> "Today"
+            1 -> "Tomorrow"
+            else -> "In ${TodayFacts.n(days)} days"
+        }
+
+        // The next fourteen days, as the month draws them: today circled (in
+        // today's date colour when it has one), a marked day dotted in its colour.
+        fun fortnight(rows: List<TodayFacts.Upcoming>, count: Int) {
+            val marks = rows.associateBy { it.days }
+            val c = Calendar.getInstance().apply { clear(); set(f.year, f.month - 1, f.day) }
+            val white = Paint.Fixed(0xFFFFFFFF.toInt())
+            val letters = "SMTWTFS"
+            for (i in 0 until count) {
+                text(WidgetIds.STRIP_HEADS[i], letters[c.get(Calendar.DAY_OF_WEEK) - 1].toString(), look.sub)
+                val cell = WidgetIds.STRIP_DAYS[i]
+                rv.setTextViewText(cell, "${c.get(Calendar.DAY_OF_MONTH)}")
+                val mark = marks[i]
+                rv.setContentDescription(cell, null)
+                paint(cell, look.ink, image = false)
+                rv.setInt(cell, "setBackgroundResource", 0)
+                val markId = WidgetIds.STRIP_MARKS[i]
+                when {
+                    i == 0 -> markAt(markId, 24, if (mark != null) colourOf(mark) else look.accent, cell = cell,
+                        label = "${c.get(Calendar.DAY_OF_MONTH)}", labelSp = 12f, ink = if (mark != null) white else look.onAccent)
+                    // A dot 1dp off the bottom of the 30dp row.
+                    mark != null -> markAt(markId, 5, colourOf(mark), top = 24, bottom = 1)
+                    else -> unmark(markId)
+                }
+                c.add(Calendar.DAY_OF_YEAR, 1)
             }
         }
 
@@ -692,7 +861,7 @@ object HomeWidgets {
                 text(R.id.ring2_sub, left(monthDays - f.day), look.sub)
                 art()
             }
-            Shape.WEEK, Shape.WEEK_WIDE -> {
+            Shape.WEEK, Shape.WEEK_ROOMY, Shape.WEEK_WIDE -> {
                 text(R.id.weekday, f.weekdayName.uppercase(), look.accentText)
                 text(R.id.day, "${f.day}", look.ink)
                 if (shape == Shape.WEEK) {
@@ -731,11 +900,34 @@ object HomeWidgets {
                 paint(R.id.time, look.ink, image = false)
                 // AM/PM under the time where Today has the month; none on 24 hours.
                 val h24 = android.text.format.DateFormat.is24HourFormat(context)
-                paint(R.id.ampm, if (row) look.sub else look.ink, image = false)
+                // In the ink, not the softer line: a grey AM/PM left the time reading
+                // narrower than "12 Dec" beside it (the digits alone are shorter).
+                paint(R.id.ampm, look.ink, image = false)
                 if (row) {
                     // The day's four parts under the time, this one the pill.
                     steps(4, DayPart.ORDER.indexOf(part).coerceAtLeast(0))
                     edge()
+                    // With the width, the card Today's row fills with the year:
+                    // the next alarm, else when the next part of the day starts.
+                    // Both stay true until a redraw (the alarm change and the
+                    // part's turn each redraw), so nothing here goes stale.
+                    val wide = shape == Shape.TIME_ROW_WIDE
+                    rv.setViewVisibility(R.id.side_box, if (wide) View.VISIBLE else View.GONE)
+                    if (wide) {
+                        // Today as the year card below it: how much of the day
+                        // has gone, and the hours left. Whole hours only: the
+                        // widgets redraw on the hour (bookSky), not by the minute.
+                        card(R.id.card0)
+                        rv.setViewVisibility(R.id.ring_box, View.VISIBLE)
+                        rv.setViewVisibility(R.id.ring_text, View.VISIBLE)
+                        val c = Calendar.getInstance()
+                        val gone = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE)
+                        val pct = gone * 100 / (24 * 60)
+                        ring(R.id.ring_track, R.id.ring_fill, R.id.ring_text, gone / (24.0 * 60), pct)
+                        val hoursLeft = 24 - c.get(Calendar.HOUR_OF_DAY)
+                        text(R.id.week, "Today", look.ink)
+                        text(R.id.info, if (hoursLeft <= 1) "Last hour" else "$hoursLeft hours left", look.sub)
+                    }
                 }
                 // A Samsung-sized cell drops the AM/PM line, as Today drops its month.
                 rv.setViewVisibility(R.id.ampm, if (h24 || shape == Shape.TIME_S) View.GONE else View.VISIBLE)
@@ -750,32 +942,98 @@ object HomeWidgets {
                     text(R.id.ring_sub, sub, look.sub)
                 }
             }
-            Shape.UPCOMING_ONE, Shape.UPCOMING_S, Shape.UPCOMING, Shape.UPCOMING_BIG -> {
+            Shape.UPCOMING_S, Shape.UPCOMING, Shape.UPCOMING_MID, Shape.UPCOMING_TALL -> {
+                // Soonest first.
+                val rows = MyDates.comingUp(context, f).sortedBy { it.days }
+                if (shape != Shape.UPCOMING_S) {
+                    // This month, your dates in their colours, today circled;
+                    // the next four beside it.
+                    text(R.id.month, f.monthName.uppercase(), look.accentText)
+                    month()
+                    val first = TodayFacts.weekdayOf(TodayFacts.epochDay(f.year, f.month, 1))
+                    val offset = if (app.mondayFirst) first - 1 else first % 7
+                    val left = TodayFacts.daysInMonth(f.year, f.month) - f.day
+                    // Every number here sits lifted, a dot's room under it: today's
+                    // circle centres on the number (smaller in the compact rows).
+                    // The circle and the dots are IMAGES behind the numbers, never
+                    // the cell's background: ColorOS darkens a dark widget's view
+                    // backgrounds (the orange circle drew brown), not an image's
+                    // colour filter.
+                    // top/bottom: the image's padding, which places the mark (the
+                    // circle centred on the lifted number, the dot under it).
+                    val todayAt = offset + f.day - 1
+                    rv.setInt(WidgetIds.CELLS[todayAt], "setBackgroundResource", 0)
+                    // Today's circle takes today's date colour when it has one;
+                    // a marked day gets a small dot in its colour under the number.
+                    val todayRow = rows.firstOrNull { it.days == 0 }
+                    markAt(
+                        WidgetIds.MARKS[todayAt],
+                        if (shape == Shape.UPCOMING) 17 else 21,
+                        if (todayRow != null) colourOf(todayRow) else look.accent,
+                        bottom = 4,
+                        cell = WidgetIds.CELLS[todayAt],
+                        label = "${f.day}",
+                        labelSp = 0.88f * when (shape) { Shape.UPCOMING -> 11f; Shape.UPCOMING_MID -> 12f; else -> 14f },
+                        ink = if (todayRow != null) Paint.Fixed(0xFFFFFFFF.toInt()) else look.onAccent,
+                    )
+                    for (row in rows) {
+                        if (row.days !in 1..left) continue
+                        // The number sits lifted; a small dot in the room under it.
+                        markAt(WidgetIds.MARKS[offset + f.day - 1 + row.days], 4, colourOf(row), top = 14)
+                    }
+                    // Three beside the month: room to read each, nothing crammed.
+                    val bars = intArrayOf(R.id.up0_tile, R.id.up1_tile, R.id.up2_tile)
+                    val labels = intArrayOf(R.id.up0_label, R.id.up1_label, R.id.up2_label)
+                    val counts = intArrayOf(R.id.up0_count, R.id.up1_count, R.id.up2_count)
+                    for (slot in 0 until 3) {
+                        val row = rows.getOrNull(slot)
+                        val v = if (row == null) View.INVISIBLE else View.VISIBLE
+                        for (id in intArrayOf(bars[slot], labels[slot], counts[slot])) rv.setViewVisibility(id, v)
+                        if (row == null) continue
+                        paint(bars[slot], colourOf(row), image = true)
+                        text(labels[slot], row.label, look.ink)
+                        text(counts[slot], far(row.days), look.sub)
+                    }
+                } else {
+                    // Short: the nearest on one line, then the next two weeks.
+                    rows.firstOrNull()?.let {
+                        text(R.id.up0_label, it.label, look.ink)
+                        text(R.id.up0_count, far(it.days), if (it.days <= 1) look.accentText else look.sub)
+                        // Its own icon beside the name, in its own colour.
+                        rv.setImageViewResource(R.id.up0_icon, if (it.icon != 0) it.icon else Look.ICONS[0])
+                        paint(R.id.up0_icon, colourOf(it), image = true)
+                    }
+                    // One row: ten days, no weekday letters, so each date has room for its circle and dot.
+                    fortnight(rows, WidgetIds.STRIP_DAYS.size)
+                }
+            }
+            Shape.UPCOMING_ONE -> {
                 // The nearest date large, the other three as a list, soonest
                 // first (ties keep the Today tab's order).
                 // Too narrow for the list: the nearest alone, its name on its own line.
                 val one = shape == Shape.UPCOMING_ONE
                 if (!one) {
-                    rv.setViewVisibility(R.id.header, if (shape == Shape.UPCOMING_S) View.GONE else View.VISIBLE)
                     text(R.id.title, "COMING UP", look.accentText)
-                    if (shape == Shape.UPCOMING_BIG) {
-                        card(R.id.card1)
-                        card(R.id.card2)
-                        card(R.id.card3)
-                    } else {
-                        card(R.id.card0)
-                    }
+                    card(R.id.card1)
+                    card(R.id.card2)
+                    card(R.id.card3)
                 }
-                val rows = f.comingUp
-                val order = rows.indices.sortedBy { rows[it].days }.let { if (one) it.take(1) else it }
+                val rows = MyDates.comingUp(context, f)
+                // Something on today goes in the header line ("Today · Mom
+                // birthday", its own icon), so the big figure counts down to
+                // what is next instead of saying a bare "Today".
+                val todays = rows.filter { it.days == 0 }
+                val later = rows.filter { it.days > 0 }
+                val headerShown = false
+                val todayInHeader = headerShown && todays.isNotEmpty() && later.isNotEmpty()
+                val shown = (if (todayInHeader) later else rows).let { if (one) it.take(1) else it.take(4) }
                 val tiles = intArrayOf(R.id.up0_tile, R.id.up1_tile, R.id.up2_tile, R.id.up3_tile)
                 val icons = intArrayOf(R.id.up0_icon, R.id.up1_icon, R.id.up2_icon, R.id.up3_icon)
                 val counts = intArrayOf(R.id.up0_count, R.id.up1_count, R.id.up2_count, R.id.up3_count)
                 val labels = intArrayOf(R.id.up0_label, R.id.up1_label, R.id.up2_label, R.id.up3_label)
-                for ((slot, item) in order.withIndex()) {
-                    val row = rows[item]
-                    val own = Look.ICON_COLOURS[item]
-                    rv.setImageViewResource(icons[slot], Look.ICONS[item])
+                fun icon(slot: Int, row: TodayFacts.Upcoming) {
+                    val own = if (row.colour != 0) row.colour else Look.ICON_COLOURS[0]
+                    rv.setImageViewResource(icons[slot], if (row.icon != 0) row.icon else Look.ICONS[0])
                     // The icon in its own colour on a faint tile of it, as the
                     // Today tab draws it; on the Daily colour, white on white.
                     paint(icons[slot], look.icons ?: Paint.Fixed(own), image = true)
@@ -788,6 +1046,22 @@ object HomeWidgets {
                         },
                         image = true,
                     )
+                }
+                if (todayInHeader) {
+                    val more = if (todays.size > 1) " +${todays.size - 1}" else ""
+                    text(R.id.title, "Today · ${todays[0].label}$more", look.accentText)
+                }
+                // A row with nothing to count stays blank, never placeholder text.
+                if (!one) {
+                    for (slot in shown.size until 4) {
+                        for (id in intArrayOf(tiles[slot], icons[slot], labels[slot], counts[slot])) {
+                            rv.setViewVisibility(id, View.INVISIBLE)
+                        }
+                    }
+                }
+                for ((slot, row) in shown.withIndex()) {
+                    // Slot 0's icon is the header's: today's thing when it is there.
+                    icon(slot, if (slot == 0 && todayInHeader) todays[0] else row)
                     if (slot == 0) {
                         // "4 days": the number large, its unit a third of it, on one line.
                         val big = if (row.days == 0) "Today" else TodayFacts.n(row.days)
@@ -817,7 +1091,7 @@ object HomeWidgets {
         }
 
         // The time is read from its own views, so it is never a stale minute.
-        if (kind != WidgetKind.TIME) rv.setContentDescription(android.R.id.background, spoken(kind, f))
+        if (kind != WidgetKind.TIME) rv.setContentDescription(android.R.id.background, spoken(context, kind, f))
         // The Time widget opens the phone's clock, as One UI's own clock
         // widget does; the others open this app.
         rv.setOnClickPendingIntent(android.R.id.background, if (kind == WidgetKind.TIME) openClock(context) else openApp(context))
@@ -884,9 +1158,9 @@ object HomeWidgets {
     private const val ART_ALPHA = 46
 
     /** What TalkBack reads for a whole widget. */
-    fun spoken(kind: WidgetKind, f: TodayFacts): String = when (kind) {
+    fun spoken(context: Context, kind: WidgetKind, f: TodayFacts): String = when (kind) {
         WidgetKind.UPCOMING -> f.spoken + " " +
-            f.comingUp.joinToString(". ") { "${it.label}: ${it.count}" } + "."
+            MyDates.comingUp(context, f).joinToString(". ") { "${it.label}: ${it.count}" } + "."
         else -> f.spoken
     }
 
@@ -1008,4 +1282,28 @@ object HomeWidgets {
             Log.w(TAG, "widget preview not set", e)
         }
     }
+}
+
+/**
+ * A filled circle as pixels, with an optional number centred in it. Drawn in
+ * front of the month's numbers: ColorOS's dark mode darkens what sits behind
+ * text in a dark widget (an orange today circle drew brown).
+ */
+internal fun dotBitmap(size: Int, colour: Int, label: String? = null, textPx: Float = 0f, ink: Int = 0): android.graphics.Bitmap {
+    val px = size.coerceAtLeast(1)
+    val bmp = android.graphics.Bitmap.createBitmap(px, px, android.graphics.Bitmap.Config.ARGB_8888)
+    val canvas = android.graphics.Canvas(bmp)
+    val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = colour }
+    canvas.drawCircle(px / 2f, px / 2f, px / 2f, p)
+    if (label != null && textPx > 0f) {
+        val t = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = ink
+            textSize = textPx
+            textAlign = android.graphics.Paint.Align.CENTER
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+        }
+        val y = px / 2f - (t.ascent() + t.descent()) / 2f
+        canvas.drawText(label, px / 2f, y, t)
+    }
+    return bmp
 }

@@ -42,6 +42,13 @@ import java.util.Calendar
 class DateEntryActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // A long-press shortcut or a reminder: one checked word, kept for the
+        // app (Launch). Read only on a fresh start, never from history.
+        if (savedInstanceState == null &&
+            intent?.flags?.and(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0
+        ) {
+            Launch.valid(intent?.getStringExtra(Launch.EXTRA))?.let { Launch.request(it) }
+        }
         if (isTaskRoot) {
             // A fresh launcher intent, never the incoming one passed on:
             // forwarding an intent this activity received is what Play's

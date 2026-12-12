@@ -4,6 +4,9 @@
          user-granted ("Alarms & reminders") on 14+; never asked for. Not
          USE_EXACT_ALARM, which Play keeps for alarm and calendar apps. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <!-- "My dates" reminders (MyDates.kt). Asked for only when the user
+         turns a reminder on, never at start. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
         android:label="Dates"
         android:name="${applicationName}"
@@ -74,6 +77,12 @@
                 <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED"/>
             </intent-filter>
         </receiver>
+        <!-- "My dates" reminders: the alarm that posts them and books the
+             next. DateIconReceiver re-books them on a reboot, an update and a
+             clock or time-zone change. -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false" />
         <!-- The home-screen widgets (HomeWidgets.kt): Today, Date,
              Coming up and Time, each a One UI design of its own. None needs a
              permission; DateIconReceiver redraws them at midnight, on a
@@ -121,6 +130,17 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/time_widget" />
+        </receiver>
+        <receiver
+            android:name=".PairWidget"
+            android:exported="false"
+            android:label="@string/widget_pair_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pair_widget" />
         </receiver>
         <!-- "Date icon" (IconWidget.kt): today's app icon, 1 x 1, for home
              screens whose launcher icon cannot follow the date. -->

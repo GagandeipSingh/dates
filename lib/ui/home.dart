@@ -3,12 +3,15 @@ import 'package:intl/intl.dart';
 import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../logic/date_math.dart';
+import '../logic/holidays.dart';
 import '../state/home_widget.dart';
 import '../state/settings.dart';
 import '../state/today.dart';
 import 'glass_surface.dart';
 import 'date_dock.dart';
+import 'holidays_screen.dart';
 import 'kit.dart';
+import 'my_dates.dart';
 import 'page_motion.dart';
 import 'scale.dart';
 import 'tools.dart';
@@ -134,8 +137,12 @@ class TodayTab extends StatelessWidget {
       _MonthCard(now: now, row: isWide ? wideRow : 36),
     ];
     final right = [
-      const SectionTitle('Coming up'),
-      _ComingUp(now: now),
+      ComingUpSection(
+        now: now,
+        onHolidays: () => Navigator.of(
+          context,
+        ).push(AppPageRoute(builder: (_) => const HolidaysScreen())),
+      ),
       if (isWide) ...[SizedBox(height: 12.dp), _Rings(now: now)],
       // A wide window has room beside the calendar: the quick jumps from
       // today fill it with answers rather than leave it empty.
@@ -404,6 +411,22 @@ class _MonthCard extends StatelessWidget {
             .substring(0, 1),
     ];
     bool weekendCol(int c) => mondayFirst ? c >= 5 : (c == 0 || c == 6);
+    // A dot under the days that hold a saved date or a holiday.
+    final settings = SettingsScope.of(context);
+    final marks = <int, Color>{};
+    if (settings.holidays) {
+      for (final h in indiaHolidays) {
+        if (h.date.year == now.year && h.date.month == now.month) {
+          marks[h.date.day] = kHolidayColour;
+        }
+      }
+    }
+    for (final d in settings.myDates) {
+      final m = d.date.month;
+      if (m != now.month || (!d.yearly && d.date.year != now.year)) continue;
+      // 29 Feb falls on 28 Feb in a common year.
+      marks[d.date.day.clamp(1, dim)] = savedDateColour(d);
+    }
 
     return Pane(
       padding: EdgeInsets.fromLTRB(14.dp, 14.dp, 14.dp, 10.dp),
@@ -462,39 +485,57 @@ class _MonthCard extends StatelessWidget {
                         }
                         final isToday = day == now.day;
                         final past = day < now.day;
+                        final mark = marks[day];
                         return SizedBox(
                           height: row.dp,
-                          child: Center(
-                            child: Container(
-                              width: 32.dp,
-                              height: 32.dp,
-                              alignment: Alignment.center,
-                              decoration: isToday
-                                  ? BoxDecoration(
-                                      color: p.accentRaw,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              if (mark != null && !isToday)
+                                Positioned(
+                                  bottom: (row.dp - 32.dp) / 2 + 1.dp,
+                                  child: Container(
+                                    width: 5.dp,
+                                    height: 5.dp,
+                                    decoration: BoxDecoration(
+                                      color: past
+                                          ? mark.withValues(alpha: 0.45)
+                                          : mark,
                                       shape: BoxShape.circle,
-                                    )
-                                  : null,
-                              child: Text(
-                                '$day',
-                                style: TextStyle(
-                                  color: isToday
-                                      ? Colors.white
-                                      : past
-                                      ? p.sub.withValues(alpha: 0.45)
-                                      : weekendCol(c)
-                                      ? p.sub
-                                      : p.ink,
-                                  fontSize: 14.sp,
-                                  fontWeight: isToday
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
+                                    ),
+                                  ),
+                                ),
+                              Container(
+                                width: 32.dp,
+                                height: 32.dp,
+                                alignment: Alignment.center,
+                                decoration: isToday
+                                    ? BoxDecoration(
+                                        color: p.accentRaw,
+                                        shape: BoxShape.circle,
+                                      )
+                                    : null,
+                                child: Text(
+                                  '$day',
+                                  style: TextStyle(
+                                    color: isToday
+                                        ? Colors.white
+                                        : past
+                                        ? p.sub.withValues(alpha: 0.45)
+                                        : weekendCol(c)
+                                        ? p.sub
+                                        : p.ink,
+                                    fontSize: 14.sp,
+                                    fontWeight: isToday
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ),
                         );
                       },
@@ -504,127 +545,6 @@ class _MonthCard extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// What is next on the calendar, counted from today: four small cards,
-/// each a countdown with what it is and when.
-class _ComingUp extends StatelessWidget {
-  const _ComingUp({required this.now});
-  final DateTime now;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = Pal.of(context);
-    final today = DateTime(now.year, now.month, now.day);
-    int until(DateTime d) => DateTime.utc(
-      d.year,
-      d.month,
-      d.day,
-    ).difference(DateTime.utc(today.year, today.month, today.day)).inDays;
-    final weekend = today.weekday >= DateTime.saturday;
-    final sat = today.add(
-      Duration(days: (DateTime.saturday - today.weekday) % 7),
-    );
-    final nextMonth = DateTime(today.year, today.month + 1, 1);
-    final newYear = DateTime(today.year + 1, 1, 1);
-    final leap = nextLeapDay(today);
-    final fmt = DateFormat('EEE, d MMM');
-    // (icon, colour, days away, what, when)
-    final items = <(IconData, Color, int, String, String)>[
-      (
-        PhosphorIconsFill.sun,
-        const Color(0xFFF08A1D),
-        weekend ? 0 : until(sat),
-        'Weekend',
-        weekend ? 'Today' : fmt.format(sat),
-      ),
-      (
-        PhosphorIconsFill.calendarBlank,
-        const Color(0xFF1E7BF2),
-        until(nextMonth),
-        DateFormat('MMMM').format(nextMonth),
-        fmt.format(nextMonth),
-      ),
-      (
-        PhosphorIconsFill.confetti,
-        const Color(0xFFE5407F),
-        until(newYear),
-        'New Year',
-        DateFormat('d MMM y').format(newYear),
-      ),
-      (
-        PhosphorIconsFill.calendarPlus,
-        const Color(0xFF6A4CF5),
-        until(leap),
-        'Leap day',
-        DateFormat('d MMM y').format(leap),
-      ),
-    ];
-    Widget card((IconData, Color, int, String, String) it) => GlassSurface(
-      radius: 22.dp,
-      padding: EdgeInsets.fromLTRB(14.dp, 15.dp, 12.dp, 15.dp),
-      child: Row(
-        children: [
-          Container(
-            width: 36.dp,
-            height: 36.dp,
-            decoration: BoxDecoration(
-              color: it.$2.withValues(alpha: p.dark ? 0.2 : 0.13),
-              borderRadius: BorderRadius.circular(11.dp),
-            ),
-            alignment: Alignment.center,
-            child: Icon(it.$1, size: 19.dp, color: it.$2),
-          ),
-          SizedBox(width: 12.dp),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  // Ticks down in place when the day turns: only the
-                  // figure counts, the card around it stays still.
-                  child: CountText(
-                    it.$3 == 0
-                        ? 'Today'
-                        : '${n(it.$3)} ${it.$3 == 1 ? 'day' : 'days'}',
-                    style: TextStyle(
-                      color: p.ink,
-                      fontSize: 18.5.sp,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-                Text(
-                  it.$4,
-                  style: TextStyle(color: p.sub, fontSize: 13.5.sp),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-    Widget row(int i) => IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: card(items[i])),
-          SizedBox(width: 12.dp),
-          Expanded(child: card(items[i + 1])),
-        ],
-      ),
-    );
-    return Column(
-      children: [
-        row(0),
-        SizedBox(height: 12.dp),
-        row(2),
-      ],
     );
   }
 }
@@ -1382,6 +1302,13 @@ class SettingsTab extends StatelessWidget {
             : 'Sunday first, US week numbers',
         value: s.mondayFirst,
         onChanged: (v) => s.mondayFirst = v,
+      ),
+      SwitchRow(
+        key: const ValueKey('settings/holidays'),
+        label: 'India holidays',
+        hint: 'On Today and the widget',
+        value: s.holidays,
+        onChanged: (v) => s.holidays = v,
       ),
       SwitchRow(
         label: 'Share button',

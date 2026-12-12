@@ -8,7 +8,7 @@
     <gradient
         android:angle="315"
         android:centerColor="#FF81ACCD"
-        android:endColor="#FF75A3C7"
+        android:endColor="#FF78A5C8"
         android:startColor="#FF8DB5D4"
         android:type="linear" />
     <corners android:radius="60dp" />

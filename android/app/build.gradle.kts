@@ -65,4 +65,6 @@ flutter {
 dependencies {
     // DateIconTest (plain JVM): the date-to-icon mapping and the manifest.
     testImplementation("junit:junit:4.13.2")
+    // MyDatesTest: Android's org.json is a stub on the plain JVM; the real one.
+    testImplementation("org.json:json:20240303")
 }

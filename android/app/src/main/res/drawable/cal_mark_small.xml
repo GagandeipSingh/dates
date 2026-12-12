@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A marked day in the Coming up month: a 4dp dot a fixed step under the
+     number, however tall the week's row grows (the number sits 2dp above the
+     row's centre; the 14dp top inset puts the dot 7dp below it). Tinted with
+     the date's own colour in code. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="4dp"
+        android:height="4dp"
+        android:top="14dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFFFF" />
+        </shape>
+    </item>
+</layer-list>

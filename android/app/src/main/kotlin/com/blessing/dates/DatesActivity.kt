@@ -1,10 +1,13 @@
 package com.blessing.dates
 
+import android.Manifest
 import android.app.ActivityManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import java.lang.ref.WeakReference
@@ -46,6 +49,9 @@ class DatesActivity : FlutterActivity() {
         // Android 15's widget picker: today's date, from the first launch
         // (once a day at most; see publishPreview).
         HomeWidgets.publishPreview(applicationContext)
+        // The icon's long-press shortcuts, and any reminder owed.
+        Launch.publishShortcuts(applicationContext)
+        MyDates.run(applicationContext)
     }
 
     /**
@@ -53,8 +59,16 @@ class DatesActivity : FlutterActivity() {
      * lambda passed straight in would be collected and stop firing.
      */
     private val appLookChanged = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == null || key == AppLook.ACCENT_KEY || key == AppLook.MONDAY_KEY) {
+        if (key == null || key == AppLook.ACCENT_KEY || key == AppLook.MONDAY_KEY ||
+            key == MyDates.HOLIDAYS_KEY || key == MyDates.HOLIDAY_LIST_KEY
+        ) {
             HomeWidgets.refreshAll(applicationContext)
+        }
+        // A date saved, changed or deleted: the widget's row and the
+        // reminders follow at once.
+        if (key == null || key == MyDates.DATES_KEY) {
+            HomeWidgets.refreshAll(applicationContext)
+            MyDates.run(applicationContext)
         }
     }
 
@@ -64,6 +78,51 @@ class DatesActivity : FlutterActivity() {
      */
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // "My dates" reminders: the notification permission is asked only
+        // when the user turns a reminder on (Dart's askToNotify).
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, REMINDERS_CHANNEL)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "canNotify" -> result.success(MyDates.canPost(this))
+                    "ask" -> {
+                        val needsPrompt = Build.VERSION.SDK_INT >= 33 &&
+                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                        if (!needsPrompt || askResult != null) {
+                            result.success(notifyAnswer())
+                        } else {
+                            askResult = result
+                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), NOTIFY_REQUEST)
+                        }
+                    }
+                    "openSettings" -> {
+                        val i = if (Build.VERSION.SDK_INT >= 26) {
+                            Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                        } else {
+                            Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                .setData(android.net.Uri.fromParts("package", packageName, null))
+                        }
+                        try {
+                            startActivity(i)
+                        } catch (e: Exception) {
+                            startActivity(
+                                Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                    .setData(android.net.Uri.fromParts("package", packageName, null)),
+                            )
+                        }
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        // A shortcut or a reminder asked to open something (Launch): Dart
+        // takes the one waiting at start, and is told of later ones.
+        val launch = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LAUNCH_CHANNEL)
+        launch.setMethodCallHandler { call, result ->
+            if (call.method == "take") result.success(Launch.take()) else result.notImplemented()
+        }
+        launchChannel = launch
+        Launch.deliver = { open -> runOnUiThread { launch.invokeMethod("open", open) } }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, DATE_ICON_CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -115,7 +174,35 @@ class DatesActivity : FlutterActivity() {
             }
     }
 
+    /** The answer owed to Dart's "ask" while Android's prompt is up. */
+    private var askResult: MethodChannel.Result? = null
+
+    private fun notifyAnswer(): String = when {
+        MyDates.canPost(this) -> "allowed"
+        Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) -> "refused"
+        else -> "blocked"
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != NOTIFY_REQUEST) return
+        askResult?.success(notifyAnswer())
+        askResult = null
+        // Allowed now: a reminder owed today shows at once.
+        MyDates.run(applicationContext)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+    }
+
     override fun onDestroy() {
+        if (Launch.deliver != null && launchChannel != null) Launch.deliver = null
+        askResult?.success(notifyAnswer())
+        askResult = null
         getSharedPreferences(AppLook.FLUTTER_PREFS, Context.MODE_PRIVATE)
             .unregisterOnSharedPreferenceChangeListener(appLookChanged)
         if (DateIcon.screen?.get() === this) DateIcon.screen = null
@@ -203,7 +290,12 @@ class DatesActivity : FlutterActivity() {
         }
     }
 
+    private var launchChannel: MethodChannel? = null
+
     private companion object {
+        const val NOTIFY_REQUEST = 7301
+        const val REMINDERS_CHANNEL = "com.blessing.dates/reminders"
+        const val LAUNCH_CHANNEL = "com.blessing.dates/launch"
         const val DATE_ICON_CHANNEL = "com.blessing.dates/date_icon"
         const val WIDGET_CHANNEL = "com.blessing.dates/widget"
     }

@@ -8,7 +8,7 @@
     <gradient
         android:angle="315"
         android:centerColor="#FF8BB9DD"
-        android:endColor="#FFA1C6E4"
+        android:endColor="#FF9BC3E2"
         android:startColor="#FF6FA8D5"
         android:type="linear" />
     <corners android:radius="@dimen/widget_radius" />

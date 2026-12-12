@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "Date & time" (PairWidget): Today's row and Time's row in one widget, the
+  whole row wide, so on a 5-column grid each reads as 2.5 columns. One row
+  high; resizes across only.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.blessing.dates.TodayWidgetSettings"
+    android:description="@string/widget_pair_description"
+    android:initialLayout="@layout/widget_loading"
+    android:minWidth="320dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="230dp"
+    android:minResizeHeight="40dp"
+    android:previewImage="@mipmap/ic_launcher"
+    android:resizeMode="horizontal"
+    android:targetCellWidth="5"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

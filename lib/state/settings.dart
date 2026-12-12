@@ -4,6 +4,9 @@ import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../logic/holidays.dart';
+import '../logic/my_dates.dart';
+
 /// Accent colours the user can pick. Each has a light and a dark gradient
 /// behind the glass, so the refraction always has colour to bend.
 class Accent {
@@ -169,7 +172,11 @@ class Settings extends ChangeNotifier {
         // No native side (a test, a host without the channel): the default.
       }
     }
-    return Settings._(prefs, daily);
+    final s = Settings._(prefs, daily);
+    // The widget reads the holiday list from prefs; an app update may bring
+    // a new year's list, so it is written again at every start.
+    if (s.holidays) s._writeHolidayList();
+    return s;
   }
 
   final SharedPreferences _prefs;
@@ -187,10 +194,9 @@ class Settings extends ChangeNotifier {
 
   Future<void> _sendDailyIcon(bool v) async {
     try {
-      final stored = await dateIconChannel.invokeMethod<bool>(
-        'setDailyIcon',
-        {'on': v},
-      );
+      final stored = await dateIconChannel.invokeMethod<bool>('setDailyIcon', {
+        'on': v,
+      });
       // Native's answer wins should it refuse this change, unless the user
       // has flipped the switch again since (a later call is on its way).
       if (stored != null && stored != v && _dailyIcon == v) {
@@ -242,6 +248,48 @@ class Settings extends ChangeNotifier {
       (v.toList()..sort()).map((e) => '$e').toList(),
     ),
   );
+
+  /// "My dates": the dates the user saved, kept on the phone only. Native
+  /// reads the same key for the widget and the reminders (MyDates.kt).
+  List<SavedDate> get myDates =>
+      _myDates ??= decodeSavedDates(_prefs.getString('my_dates'));
+  List<SavedDate>? _myDates;
+
+  set myDates(List<SavedDate> v) {
+    _myDates = List.unmodifiable(v.take(maxSavedDates));
+    _set(() => _prefs.setString('my_dates', encodeSavedDates(_myDates!)));
+  }
+
+  /// Adds [s], or replaces the saved date with the same id.
+  void saveDate(SavedDate s) {
+    final list = [...myDates];
+    final i = list.indexWhere((e) => e.id == s.id);
+    if (i >= 0) {
+      list[i] = s;
+    } else {
+      list.add(s);
+    }
+    myDates = list;
+  }
+
+  void deleteDate(String id) => myDates = [...myDates.where((e) => e.id != id)];
+
+  /// India's holidays on Today and the Coming up widget. On by default on
+  /// a phone set to India; off elsewhere until the user turns it on.
+  bool get holidays =>
+      _prefs.getBool('holidays') ??
+      WidgetsBinding.instance.platformDispatcher.locale.countryCode == 'IN';
+  set holidays(bool v) {
+    if (v) _writeHolidayList();
+    _set(() => _prefs.setBool('holidays', v));
+  }
+
+  void _writeHolidayList() {
+    final list = encodeHolidaysForWidget();
+    if (_prefs.getString('holiday_list') != list) {
+      _prefs.setString('holiday_list', list);
+    }
+  }
 
   String date(DateTime d) => DateFormat(dateFormat).format(d);
   String time(DateTime d) => DateFormat(use24h ? 'HH:mm' : 'h:mm a').format(d);

@@ -168,15 +168,17 @@ class TodayWidgetTest {
         val d = WidgetKind.DATE
         assertEquals(HomeWidgets.Shape.ROW, w.shapeFor(d, 179f, 94f))
         // A square too small for the month without crowding: the date over this week.
-        assertEquals(HomeWidgets.Shape.WEEK, w.shapeFor(d, 179f, 200f))
+        assertEquals(HomeWidgets.Shape.WEEK_ROOMY, w.shapeFor(d, 179f, 200f))
         assertEquals(HomeWidgets.Shape.WEEK, w.shapeFor(d, 156f, 160f))
         // Tall enough: the month.
         assertEquals(HomeWidgets.Shape.DATE, w.shapeFor(d, 179f, 305f))
         // Too narrow for the month's numbers: a calendar page.
-        assertEquals(HomeWidgets.Shape.PAGE, w.shapeFor(d, 126f, 130f))
+        assertEquals(HomeWidgets.Shape.PAGE, w.shapeFor(d, 100f, 130f))
+        // A 2 x 2 on a narrow grid (ColorOS reports 118 x 216): still the week.
+        assertEquals(HomeWidgets.Shape.WEEK, w.shapeFor(d, 118f, 216f))
         assertEquals(HomeWidgets.Shape.DATE_WIDE, w.shapeFor(d, 373f, 200f))
         // 3 x 2 and Samsung's 4 x 2 are too short for the month beside the date: this week.
-        assertEquals(HomeWidgets.Shape.WEEK, w.shapeFor(d, 272f, 200f))
+        assertEquals(HomeWidgets.Shape.WEEK_ROOMY, w.shapeFor(d, 272f, 200f))
         assertEquals(HomeWidgets.Shape.WEEK_WIDE, w.shapeFor(d, 330f, 160f))
         assertEquals(HomeWidgets.Shape.DATE_WIDE, w.shapeFor(d, 373f, 305f))
         assertEquals(HomeWidgets.Shape.ROW_WIDE, w.shapeFor(d, 373f, 94f))
@@ -191,8 +193,9 @@ class TodayWidgetTest {
             for (p in listOf(90, 110, 120, 130)) assertTrue("$shape $p%", WidgetIds.TEXT.getValue(p).containsKey(shape.layout))
         }
         val u = WidgetKind.UPCOMING
-        assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 373f, 200f))
-        assertEquals(HomeWidgets.Shape.UPCOMING_BIG, w.shapeFor(u, 373f, 305f))  // 4 x 3 (forced)
+        assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 373f, 183f))  // two rows of a 5 x 6 grid
+        assertEquals(HomeWidgets.Shape.UPCOMING_MID, w.shapeFor(u, 373f, 223f))  // two rows of a 5 x 5 grid
+        assertEquals(HomeWidgets.Shape.UPCOMING_TALL, w.shapeFor(u, 373f, 305f))  // taller cells: the roomy twin, never stretched
         assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 272f, 200f))
         assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 330f, 160f))
         // Too short for the header: the cards alone.
@@ -204,16 +207,14 @@ class TodayWidgetTest {
 
     @Test
     fun styleFollowsOneUiRules() {
-        // Today opens on the Daily colour; Date and Coming up on Light.
-        assertEquals(Background.DAILY, WidgetStyle.default(WidgetKind.TODAY).background)
-        assertEquals(Background.LIGHT, WidgetStyle.default(WidgetKind.DATE).background)
-        assertEquals(Background.COLOUR, WidgetStyle.default(WidgetKind.UPCOMING).background)
-        assertEquals("Slate", WidgetPalette.SWATCH_NAMES[WidgetStyle.default(WidgetKind.UPCOMING).colour])
+        // Every widget opens on Light, which turns dark with the phone.
+        for (k in WidgetKind.entries) assertEquals(k.name, Background.LIGHT, WidgetStyle.default(k).background)
         val light = WidgetStyle(Background.LIGHT)
         assertFalse(light.dark(phoneDark = false))
-        assertFalse(light.dark(phoneDark = true))  // Light stays light in dark mode
-        assertFalse(light.followsPhone)
-        assertFalse(light.matchApplies)
+        assertTrue(light.dark(phoneDark = true))   // Light follows dark mode
+        assertTrue(light.followsPhone)
+        assertTrue(light.matchApplies)
+        assertFalse(light.copy(matchDarkMode = false).dark(phoneDark = true))
         val colour = WidgetStyle(Background.COLOUR)
         assertTrue(colour.dark(phoneDark = true))  // a colour follows with Match dark mode
         assertTrue(colour.followsPhone)
@@ -311,10 +312,14 @@ class TodayWidgetTest {
         }.timeInMillis
         assertEquals(at(12, 0), DayPart.nextChange(at(9, 30), zone))
         assertEquals(at(21, 0), DayPart.nextChange(at(17, 0), zone))
-        // Time twins Today's row: the same two text sizes, caps line over the large one.
+        // Time twins Today's row: the same caps line; the time 2sp over the date,
+        // since "7:48" is narrower than "12 Dec" and read smaller at one size.
         fun sizes(name: String) = Regex("""android:textSize="(\d+)sp"""")
-            .findAll(File(main, "res/layout/$name.xml").readText()).map { it.groupValues[1] }.toList()
-        assertEquals(sizes("widget_row").take(2), sizes("widget_time_row").take(2))
+            .findAll(File(main, "res/layout/$name.xml").readText()).map { it.groupValues[1].toInt() }.toList()
+        val (rowCaps, rowDate) = sizes("widget_row").take(2)
+        val (timeCaps, time) = sizes("widget_time_row").take(2)
+        assertEquals(rowCaps, timeCaps)
+        assertEquals(rowDate + 2, time)
     }
 
     @Test
@@ -503,7 +508,8 @@ class TodayWidgetTest {
         )
         assertTrue(ids("widget_date").containsAll(listOf("bg", "month") + grid))
         assertTrue(ids("widget_date_wide").containsAll(listOf("bg", "day", "weekday", "info", "week") + grid))
-        assertTrue(ids("widget_upcoming").containsAll(listOf("bg", "header", "title") + up))
+        assertTrue(ids("widget_upcoming").containsAll(listOf("bg", "month") + grid + (0..2).flatMap { listOf("up${it}_tile", "up${it}_label", "up${it}_count") }))
+        assertTrue(ids("widget_upcoming_strip").containsAll(listOf("bg", "up0_label", "up0_count", "up0_icon") + (0..9).flatMap { listOf("sh$it", "sn$it") }))
         // This week: seven initials over seven days.
         val strip = (0..6).map { "wh$it" } + (0..6).map { "wd$it" }
         assertTrue(ids("widget_week").containsAll(listOf("bg", "weekday", "day", "info") + strip))

@@ -15,17 +15,22 @@ enum class WidgetKind(
     /** The swatch a Colour background starts on ([WidgetPalette.SWATCHES]). */
     val defaultColour: Int = 0,
 ) {
-    /** One UI's dynamic widget: the Daily colour, the date large. */
-    TODAY(Background.DAILY),
+    /** One UI's dynamic widget: the date large; light, dark with the phone. */
+    TODAY(Background.LIGHT),
 
     /** One UI's plain widget, centred: ring, date, weekday. */
     DATE(Background.LIGHT),
 
     /** The nearest date large, the next three in a card; on the Slate gradient, soft corners. */
-    UPCOMING(Background.COLOUR, Corners.SOFT, WidgetPalette.SOLID_START + 5),
+    UPCOMING(Background.LIGHT, Corners.SOFT, WidgetPalette.SOLID_START + 5),
 
     /** The time, as large as fits, with the date; on the Daily colour, as Today. */
-    TIME(Background.DAILY),
+    TIME(Background.LIGHT),
+
+    /** Today's row and Time's row side by side, one widget that reads as two (owner's call, 2026-12-12). */
+    PAIR(Background.LIGHT),
+
+    /** The nearest date, the next two weeks under it, the one after; white, soft corners. */
 }
 
 /** What a widget is drawn on. */
@@ -73,6 +78,8 @@ data class WidgetStyle(
      * follows [corners]' own (Square 10%, Soft 40%, Round 100%).
      */
     val roundness: Int = -1,
+    /** Which Daily colour: 0 the sky, then [WidgetDaily.KINDS] in order. */
+    val daily: Int = 0,
 ) {
     /**
      * The corners to draw: a widget stretched wide gets Soft corners, as
@@ -94,16 +101,18 @@ data class WidgetStyle(
 
     /**
      * Whether "Match dark mode" means anything for this background: a
-     * coloured one turns dark with the phone (the wallpaper palette too).
-     * Light is light and Dark is dark, as picked, and the Daily colour is its own.
+     * coloured one turns dark with the phone (the wallpaper palette too), and
+     * so does Light, every widget's default (owner's call, 2026-12-12: light
+     * in light mode, dark in dark mode). Dark is dark, as picked, and the
+     * Daily colour is its own.
      */
     val matchApplies: Boolean
-        get() = background == Background.COLOUR || background == Background.WALLPAPER
+        get() = background == Background.COLOUR || background == Background.WALLPAPER || background == Background.LIGHT
 
     /** Whether the widget draws dark, given the phone's mode now. */
     fun dark(phoneDark: Boolean): Boolean = when (background) {
         Background.DARK -> true
-        Background.LIGHT, Background.DAILY -> false
+        Background.DAILY -> false
         else -> matchDarkMode && phoneDark
     }
 
@@ -153,6 +162,7 @@ data class WidgetStyle(
                 textScale = p.getInt("textpct_$id", when (p.getInt("text_$id", 0)) { 1 -> 120; 2 -> 130; else -> 100 })
                     .let { (it / 10 * 10).coerceIn(TEXT_MIN, TEXT_MAX) },
                 roundness = p.getInt("round_$id", -1).let { if (it < 0) -1 else it.coerceIn(0, 100) },
+                daily = p.getInt("daily_$id", 0).coerceIn(0, WidgetDaily.KINDS.size),
             )
         }
 
@@ -167,13 +177,14 @@ data class WidgetStyle(
                 .putInt("textpct_$id", s.textScale)
                 .remove("text_$id")
                 .putInt("round_$id", s.roundness)
+                .putInt("daily_$id", s.daily)
                 .apply()
         }
 
         fun delete(context: Context, ids: IntArray) {
             val e = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             for (id in ids) {
-                for (k in listOf("bg_", "colour_", "corners_", "corners_set_", "transparency_", "match_", "text_", "textpct_", "round_")) e.remove("$k$id")
+                for (k in listOf("bg_", "colour_", "corners_", "corners_set_", "transparency_", "match_", "text_", "textpct_", "round_", "daily_")) e.remove("$k$id")
             }
             e.apply()
         }
@@ -275,7 +286,7 @@ class WidgetPalette private constructor(
             0xFF6F8FA3.toInt(), // Evening
             0xFF7E8794.toInt(), // Sundown
             0xFF58678A.toInt(), // Dusk
-            0xFF343030.toInt(), // Night
+            0xFF232426.toInt(), // Night
             // After the skies, so no saved choice moves: picked by hand only.
             0xFF81ACCD.toInt(), // Bay (a deeper Day blue)
         )
@@ -573,11 +584,12 @@ class Look(
                         f.weekday >= TodayFacts.SATURDAY -> R.drawable.wi_weekend
                         else -> 0
                     }
-                    // A light phase (none at present): dark text, the phase's accent.
-                    Sky.LIGHT[key]?.let { l ->
+                    // A light phase (Summer's white haze by day): dark text, its accent.
+                    val kind = WidgetDaily.KINDS.getOrNull(style.daily - 1)
+                    (kind?.let { WidgetDaily.LIGHT[it]?.get(key) } ?: Sky.LIGHT[key])?.let { l ->
                         val p = WidgetPalette.lightSky(l)
                         return Look(
-                            bgDrawable = dailyDrawable(key, c),
+                            bgDrawable = dailyDrawable(key, c, style.daily),
                             bg = null,
                             ink = Paint.Fixed(p.ink), sub = Paint.Fixed(p.sub),
                             accentText = Paint.Fixed(p.accentText), accent = Paint.Fixed(p.accent),
@@ -592,7 +604,7 @@ class Look(
                         )
                     }
                     Look(
-                        bgDrawable = dailyDrawable(key, c),
+                        bgDrawable = dailyDrawable(key, c, style.daily),
                         bg = null,
                         ink = white, sub = soft, accentText = white, accent = white,
                         track = Paint.Fixed(0x47FFFFFF), pill = Paint.Fixed(0x33FFFFFF), pillInk = white,
@@ -671,7 +683,11 @@ class Look(
         fun outlineDrawable(step: Int?): Int = cornered(R.drawable.widget_outline_default, step)
 
         /** The Daily gradient for a [Sky] phase (or "special"), at roundness [step] (tool-generated drawables). */
-        fun dailyDrawable(key: String, step: Int?): Int {
+        fun dailyDrawable(key: String, step: Int?, daily: Int = 0): Int {
+            // Another kind of Daily (special days stay the sky's own).
+            WidgetDaily.KINDS.getOrNull(daily - 1)?.let { kind ->
+                WidgetDaily.DRAWABLES[kind]?.get(key)?.let { return cornered(it, step) }
+            }
             val table = DAILY[key] ?: DAILY.getValue(Sky.DAY)
             return cornered(table[0], step)
         }
@@ -731,6 +747,10 @@ object Sky {
         val i = STARTS.indexOfLast { it <= m }
         return if (i < 0) NIGHT else ORDER[i]
     }
+
+    /** A phase's centre colour in Daily kind [daily] (0: the sky). */
+    fun centre(phase: String, daily: Int): Int =
+        WidgetDaily.KINDS.getOrNull(daily - 1)?.let { WidgetDaily.CENTRES[it]?.get(phase) } ?: centre(phase)
 
     /** A phase's centre colour (its swatch); the night's for "special" or an unknown key. */
     fun centre(phase: String): Int {

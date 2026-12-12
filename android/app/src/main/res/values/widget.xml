@@ -42,8 +42,10 @@
     <string name="widget_date_label">Date</string>
     <string name="widget_date_description">Today\'s date and week, plain and simple</string>
     <string name="widget_upcoming_label">Coming up</string>
-    <string name="widget_upcoming_description">Days to the weekend, next month, New Year and leap day</string>
+    <string name="widget_upcoming_description">Your dates, holidays and what\'s next</string>
     <string name="widget_time_label">Time</string>
+    <string name="widget_pair_label">Date &amp; time</string>
+    <string name="widget_pair_description">The date and the time side by side</string>
     <string name="widget_icon_label">Date icon</string>
     <string name="widget_icon_description">The app icon with today\'s date</string>
     <string name="widget_time_description">The time and date in your Daily colour</string>

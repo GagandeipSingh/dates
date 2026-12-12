@@ -72,7 +72,13 @@ class TodayFacts(val year: Int, val month: Int, val day: Int, mondayFirst: Boole
     val yearLeftLine: String get() = "${n(daysLeftInYear)} ${if (daysLeftInYear == 1) "day" else "days"} left"
 
     /** One "Coming up" row: what it is and how many days away (0 = today). */
-    data class Upcoming(val label: String, val days: Int) {
+    data class Upcoming(
+        val label: String,
+        val days: Int,
+        /** A personal row's own icon and colour (MyDates.comingUp); 0 keeps the slot's. */
+        val icon: Int = 0,
+        val colour: Int = 0,
+    ) {
         /** "Today", "1 day", "31 days", as the Today tab's cards. */
         val count: String get() = if (days == 0) "Today" else "${n(days)} ${if (days == 1) "day" else "days"}"
     }

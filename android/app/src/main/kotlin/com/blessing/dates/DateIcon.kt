@@ -670,6 +670,8 @@ object DateIcon {
                         PackageManager.DONT_KILL_APP or PackageManager.SYNCHRONOUS,
                     )
                 })
+                // The long-press shortcuts follow today's entry.
+                Launch.publishShortcuts(context)
                 return
             } catch (e: RuntimeException) {
                 // Never seen; if some build refuses the batch, one by one,
@@ -680,6 +682,7 @@ object DateIcon {
         for ((name, enabled) in changes) {
             pm.setComponentEnabledSetting(ComponentName(PKG, name), state(enabled), PackageManager.DONT_KILL_APP)
         }
+        Launch.publishShortcuts(context)
     }
 
     /**
@@ -778,6 +781,9 @@ class DateIconReceiver : BroadcastReceiver() {
             HomeWidgets.publishPreview(context)
             return
         }
+        // Reminders follow the clock too: a reboot cleared their alarm, and a
+        // time or zone change moves 9:00.
+        MyDates.run(context)
         val pending = goAsync()
         // Finished when the update is done, or after FINISH_BY_S whatever
         // the update is doing: on a starved phone (seen on an emulator at

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today in the compact Coming up month: a 17dp circle centred on the lifted
+     number (the cell keeps 4dp under it for a dot). Tinted in code. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="17dp"
+        android:height="17dp"
+        android:bottom="4dp"
+        android:gravity="center">
+        <shape android:shape="oval">
+            <solid android:color="@color/widget_accent" />
+        </shape>
+    </item>
+</layer-list>
