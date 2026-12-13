@@ -401,8 +401,14 @@ object HomeWidgets {
         val rv = RemoteViews(context.packageName, R.layout.widget_pair)
         rv.removeAllViews(R.id.pair_start)
         rv.removeAllViews(R.id.pair_end)
-        rv.addView(R.id.pair_start, build(context, WidgetKind.TODAY, Shape.ROW, f, app, style, hour, band))
-        rv.addView(R.id.pair_end, build(context, WidgetKind.TIME, Shape.TIME_ROW, f, app, style, hour, band))
+        // No fine edge on the halves: a single widget is clipped by the home
+        // screen to its corner, which trims the edge to a whisper, but the
+        // halves are not, so it drew a full light ring round each (owner,
+        // 2026-12-13: "border visible").
+        fun half(kind: WidgetKind, shape: Shape) = build(context, kind, shape, f, app, style, hour, band)
+            .apply { setViewVisibility(R.id.edge, View.GONE) }
+        rv.addView(R.id.pair_start, half(WidgetKind.TODAY, Shape.ROW))
+        rv.addView(R.id.pair_end, half(WidgetKind.TIME, Shape.TIME_ROW))
         return rv
     }
 
@@ -615,8 +621,11 @@ object HomeWidgets {
 
         /** The fine light edge, over the white-text looks (the Daily skies and the solids). */
         fun edge() {
-            val shown = style.background == Background.DAILY ||
-                (style.background == Background.COLOUR && WidgetPalette.isSolid(style.colour))
+            // Off on every widget (owner, 2026-12-13: "make the border the
+            // same colour as inside, not white"): the card's own colour runs
+            // to its edge. Kept as a switch so it is one line to restore.
+            val shown = EDGE_ON && (style.background == Background.DAILY ||
+                (style.background == Background.COLOUR && WidgetPalette.isSolid(style.colour)))
             rv.setViewVisibility(R.id.edge, if (shown) View.VISIBLE else View.GONE)
             if (shown) {
                 rv.setImageViewResource(R.id.edge, Look.cornered(R.drawable.widget_edge_default, style.step))
@@ -1125,6 +1134,9 @@ object HomeWidgets {
     /** The steps' slots, in order (a layout holds the first 7 or 4). */
     private val STEP_IDS = intArrayOf(R.id.step0, R.id.step1, R.id.step2, R.id.step3, R.id.step4, R.id.step5, R.id.step6)
     private val STEP_WIDE_IDS = intArrayOf(R.id.stepw0, R.id.stepw1, R.id.stepw2, R.id.stepw3, R.id.stepw4, R.id.stepw5, R.id.stepw6)
+
+    /** Whether the fine light edge is drawn at all (off, owner 2026-12-13). */
+    private const val EDGE_ON = false
 
     /** How much lighter the fine edge reads than its card (CIE L*, 0..100). */
     private const val EDGE_LIFT = 5.0
