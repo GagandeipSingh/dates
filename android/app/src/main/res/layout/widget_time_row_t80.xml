@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The widget list's preview (Today at 2 x 1 on the night colour (the list always shows graphite): the weekday over the date and month); generated from widget_row.xml, every colour in XML. Both date widgets one row high: the weekday in colour over the date, the month short (2 Dec) so it runs as wide as the Time row beside it; with the width, an inner card (Today: the year ring; Date: the week). -->
+<!-- Text size 80% (generated from widget_time_row.xml). "Time", one row high: the Today row with the time; the part of the day in caps over the time, bold, with AM/PM small on its baseline; with the width, an inner card with how much of today is left. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/inset"
     android:layout_width="match_parent"
@@ -20,7 +20,7 @@
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="fitXY"
-            android:src="@drawable/sky_night_default" />
+            android:src="@drawable/sky_day_default" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -47,12 +47,12 @@
                     android:fontFeatureSettings="tnum"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:text="TUESDAY"
+                    android:text="EVENING"
                     android:textColor="@color/widget_on"
-                    android:textSize="11sp"
+                    android:textSize="9sp"
                     android:textStyle="normal" />
 
-                <!-- The date and the week under it, the week as wide as the date. -->
+                <!-- The time and the day's parts under it, the parts as wide as the time. -->
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -60,19 +60,44 @@
                     android:minWidth="64dp"
                     android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/day"
+                    <!-- The time and a smaller AM/PM on one baseline, as phone clocks set it. -->
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:fontFamily="sans-serif"
-                        android:fontFeatureSettings="tnum"
-                        android:includeFontPadding="false"
-                        android:maxLines="1"
-                        android:text="1 Dec"
-                        android:textColor="@color/widget_on"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
+                        android:baselineAligned="true"
+                        android:orientation="horizontal">
+
+                        <TextClock
+                            android:id="@+id/time"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif"
+                            android:fontFeatureSettings="tnum"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:format12Hour="h:mm"
+                            android:format24Hour="H:mm"
+                            android:textColor="@color/widget_on"
+                            android:textSize="19sp"
+                            android:textStyle="bold" />
+
+                        <TextClock
+                            android:id="@+id/ampm"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="4dp"
+                            android:ellipsize="end"
+                            android:fontFamily="sans-serif-medium"
+                            android:fontFeatureSettings="tnum"
+                            android:includeFontPadding="false"
+                            android:maxLines="1"
+                            android:format12Hour="a"
+                            android:format24Hour=""
+                            android:textColor="@color/widget_on"
+                            android:textSize="11sp"
+                            android:textStyle="normal" />
+                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/steps"
@@ -110,8 +135,7 @@
                             android:importantForAccessibility="no"
                             android:scaleType="fitXY"
                             android:src="@drawable/widget_step"
-                            android:tint="#EBFFFFFF"
-                            android:visibility="gone" />
+                            android:tint="#78FFFFFF" />
                         <ImageView
                             android:id="@+id/stepw1"
                             android:layout_width="0dp"
@@ -121,7 +145,8 @@
                             android:importantForAccessibility="no"
                             android:scaleType="fitXY"
                             android:src="@drawable/widget_step"
-                            android:tint="#EBFFFFFF" />
+                            android:tint="#78FFFFFF"
+                            android:visibility="gone" />
                         <ImageView
                             android:id="@+id/step2"
                             android:layout_width="0dp"
@@ -131,7 +156,7 @@
                             android:importantForAccessibility="no"
                             android:scaleType="fitXY"
                             android:src="@drawable/widget_step"
-                            android:tint="#38FFFFFF" />
+                            android:tint="#78FFFFFF" />
                         <ImageView
                             android:id="@+id/stepw2"
                             android:layout_width="0dp"
@@ -141,99 +166,36 @@
                             android:importantForAccessibility="no"
                             android:scaleType="fitXY"
                             android:src="@drawable/widget_step"
-                            android:tint="#38FFFFFF"
+                            android:tint="#78FFFFFF"
                             android:visibility="gone" />
                         <ImageView
                             android:id="@+id/step3"
                             android:layout_width="0dp"
                             android:layout_height="4dp"
                             android:layout_weight="1"
-                            android:layout_marginEnd="4dp"
                             android:importantForAccessibility="no"
                             android:scaleType="fitXY"
                             android:src="@drawable/widget_step"
-                            android:tint="#38FFFFFF" />
+                            android:tint="#EBFFFFFF"
+                            android:visibility="gone" />
                         <ImageView
                             android:id="@+id/stepw3"
                             android:layout_width="0dp"
                             android:layout_height="4dp"
                             android:layout_weight="2.2"
-                            android:layout_marginEnd="4dp"
                             android:importantForAccessibility="no"
                             android:scaleType="fitXY"
                             android:src="@drawable/widget_step"
-                            android:tint="#38FFFFFF"
-                            android:visibility="gone" />
-                        <ImageView
-                            android:id="@+id/step4"
-                            android:layout_width="0dp"
-                            android:layout_height="4dp"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="4dp"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitXY"
-                            android:src="@drawable/widget_step"
-                            android:tint="#38FFFFFF" />
-                        <ImageView
-                            android:id="@+id/stepw4"
-                            android:layout_width="0dp"
-                            android:layout_height="4dp"
-                            android:layout_weight="2.2"
-                            android:layout_marginEnd="4dp"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitXY"
-                            android:src="@drawable/widget_step"
-                            android:tint="#38FFFFFF"
-                            android:visibility="gone" />
-                        <ImageView
-                            android:id="@+id/step5"
-                            android:layout_width="0dp"
-                            android:layout_height="4dp"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="4dp"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitXY"
-                            android:src="@drawable/widget_step"
-                            android:tint="#38FFFFFF" />
-                        <ImageView
-                            android:id="@+id/stepw5"
-                            android:layout_width="0dp"
-                            android:layout_height="4dp"
-                            android:layout_weight="2.2"
-                            android:layout_marginEnd="4dp"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitXY"
-                            android:src="@drawable/widget_step"
-                            android:tint="#38FFFFFF"
-                            android:visibility="gone" />
-                        <ImageView
-                            android:id="@+id/step6"
-                            android:layout_width="0dp"
-                            android:layout_height="4dp"
-                            android:layout_weight="1"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitXY"
-                            android:src="@drawable/widget_step"
-                            android:tint="#38FFFFFF" />
-                        <ImageView
-                            android:id="@+id/stepw6"
-                            android:layout_width="0dp"
-                            android:layout_height="4dp"
-                            android:layout_weight="2.2"
-                            android:importantForAccessibility="no"
-                            android:scaleType="fitXY"
-                            android:src="@drawable/widget_step"
-                            android:tint="#38FFFFFF"
-                            android:visibility="gone" />
+                            android:tint="#EBFFFFFF" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
 
+            <!-- Wide: today, how much has gone and the hours left, in the card where Today's row has the year. -->
             <FrameLayout
                 android:layout_width="118dp"
                 android:layout_height="wrap_content"
                 android:id="@+id/side_box"
-                android:visibility="gone"
                 android:layout_marginStart="10dp">
 
                 <ImageView
@@ -268,8 +230,8 @@
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
-                                android:autoSizeMaxTextSize="14sp"
-                                android:autoSizeMinTextSize="10sp"
+                                android:autoSizeMaxTextSize="11sp"
+                                android:autoSizeMinTextSize="9sp"
                                 android:autoSizeStepGranularity="1sp"
                                 android:autoSizeTextType="uniform"
                                 android:ellipsize="end"
@@ -277,9 +239,9 @@
                                 android:fontFeatureSettings="tnum"
                                 android:includeFontPadding="false"
                                 android:maxLines="1"
-                                android:text="2026"
+                                android:text="7:00 am"
                                 android:textColor="@color/widget_on"
-                                android:textSize="14sp"
+                                android:textSize="11sp"
                                 android:textStyle="bold" />
 
                             <TextView
@@ -294,7 +256,7 @@
                                 android:maxLines="1"
                                 android:text="92%"
                                 android:textColor="@color/widget_on_sub"
-                                android:textSize="12sp"
+                                android:textSize="10sp"
                                 android:textStyle="normal" />
                         </LinearLayout>
 
@@ -328,8 +290,8 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
-                            android:autoSizeMaxTextSize="11sp"
-                            android:autoSizeMinTextSize="8sp"
+                            android:autoSizeMaxTextSize="9sp"
+                            android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
                             android:ellipsize="end"
@@ -337,9 +299,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="30 days left"
+                            android:text="Alarm · Tomorrow"
                             android:textColor="@color/widget_on_sub"
-                            android:textSize="11sp"
+                            android:textSize="9sp"
                             android:textStyle="normal" />
                     </LinearLayout>
                 </LinearLayout>

@@ -55,7 +55,9 @@ import java.util.zip.ZipFile
  * updatePackage moves the old entry to `removed`, onRemovePackage deletes
  * every icon of the package (folders and dock too), and the new entry is
  * added as a new app at the FIRST EMPTY cell (findEmptyCell), or not at all
- * in drawer mode without "add new apps". POCO Launcher was seen putting it
+ * in drawer mode without "add new apps". Confirmed on a Redmi Note 11T
+ * (HyperOS 1.0, com.miui.home 4.39.12, drawer mode, 2026-12-13): a pinned
+ * icon vanished from the home screen at the switch, only the drawer kept it. POCO Launcher was seen putting it
  * in the same cell once (expo/exact issue 1586), which may be that first
  * empty cell, so it stays static until a POCO phone proves a re-point. Oppo's ColorOS home was read as deleting it
  * too (OplusPackageUpdatedTask), but on a real Oppo CPH2119 (ColorOS 12.1,

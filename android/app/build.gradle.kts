@@ -30,6 +30,13 @@ android {
         jvmTarget = JavaVersion.VERSION_17.toString()
     }
 
+    testOptions {
+        unitTests {
+            // WidgetFitTest (Robolectric) inflates the real widget layouts.
+            isIncludeAndroidResources = true
+        }
+    }
+
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.blessing.dates"
@@ -67,4 +74,7 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // MyDatesTest: Android's org.json is a stub on the plain JVM; the real one.
     testImplementation("org.json:json:20240303")
+    // WidgetFitTest: every widget laid out at every size, as Go Echoo's widgets are tested.
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testImplementation("androidx.test:core:1.5.0")
 }

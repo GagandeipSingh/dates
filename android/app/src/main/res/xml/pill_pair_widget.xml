@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "Date &amp; time pill" (HomeWidgets, WidgetKind.PILL_PAIR): One UI's round pill
+  (owner's call, 2026-12-15): The two pills side by side. The same settings as every widget;
+  Round corners by default, which a one-row card draws fully round. One row
+  high; resizes across only.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.blessing.dates.TodayWidgetSettings"
+    android:description="@string/widget_pill_pair_description"
+    android:initialLayout="@layout/widget_loading"
+    android:minWidth="320dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="300dp"
+    android:minResizeHeight="40dp"
+    android:previewImage="@drawable/widget_preview_pill_pair"
+    android:resizeMode="horizontal"
+    android:targetCellWidth="5"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

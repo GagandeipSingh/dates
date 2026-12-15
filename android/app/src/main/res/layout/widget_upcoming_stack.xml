@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The widget list's preview (Coming up at 4 x 2 on the Slate gradient with the phone's own corners); generated from widget_upcoming.xml, every colour in XML. "Coming up" two short rows: this month on the left, your dates and holidays marked in their colours and today circled; the next three on the right, each with its colour bar, what, and how far. -->
+<!-- "Coming up", narrow: this month across the card, your dates in their colours and today circled; the next three in a row under it. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/inset"
     android:layout_width="match_parent"
@@ -20,45 +20,44 @@
             android:layout_height="match_parent"
             android:importantForAccessibility="no"
             android:scaleType="fitXY"
-            android:src="@drawable/solid_slate_default" />
+            android:src="@drawable/widget_bg_default" />
 
         <LinearLayout
+            android:id="@+id/stack_body"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:baselineAligned="false"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="18dp"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
             android:paddingTop="16dp"
-            android:paddingEnd="22dp"
+            android:paddingEnd="16dp"
             android:paddingBottom="16dp">
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="2.1"
-                android:orientation="vertical">
+            <TextView
+                android:id="@+id/month"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginBottom="6dp"
+                android:autoSizeMaxTextSize="14sp"
+                android:autoSizeMinTextSize="9sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:letterSpacing="0.06"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="DECEMBER"
+                android:textColor="@color/widget_accent_text"
+                android:textSize="14sp"
+                android:textStyle="normal" />
 
-                <TextView
-                    android:id="@+id/month"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="6dp"
-                    android:layout_marginBottom="8dp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeMinTextSize="9sp"
-                    android:autoSizeStepGranularity="1sp"
-                    android:autoSizeTextType="uniform"
-                    android:letterSpacing="0.06"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:fontFeatureSettings="tnum"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text="DECEMBER"
-                    android:textColor="@color/widget_accent_text"
-                    android:textSize="12sp"
-                    android:textStyle="normal" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -77,8 +76,8 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="M"
-                        android:textColor="@color/widget_on_sub"
-                        android:textSize="9sp"
+                        android:textColor="@color/widget_sub"
+                        android:textSize="11sp"
                         android:textStyle="normal" />
                     <TextView
                         android:id="@+id/h1"
@@ -92,8 +91,8 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="T"
-                        android:textColor="@color/widget_on_sub"
-                        android:textSize="9sp"
+                        android:textColor="@color/widget_sub"
+                        android:textSize="11sp"
                         android:textStyle="normal" />
                     <TextView
                         android:id="@+id/h2"
@@ -107,8 +106,8 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="W"
-                        android:textColor="@color/widget_on_sub"
-                        android:textSize="9sp"
+                        android:textColor="@color/widget_sub"
+                        android:textSize="11sp"
                         android:textStyle="normal" />
                     <TextView
                         android:id="@+id/h3"
@@ -122,8 +121,8 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="T"
-                        android:textColor="@color/widget_on_sub"
-                        android:textSize="9sp"
+                        android:textColor="@color/widget_sub"
+                        android:textSize="11sp"
                         android:textStyle="normal" />
                     <TextView
                         android:id="@+id/h4"
@@ -137,8 +136,8 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="F"
-                        android:textColor="@color/widget_on_sub"
-                        android:textSize="9sp"
+                        android:textColor="@color/widget_sub"
+                        android:textSize="11sp"
                         android:textStyle="normal" />
                     <TextView
                         android:id="@+id/h5"
@@ -152,8 +151,8 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="S"
-                        android:textColor="@color/widget_on_sub"
-                        android:textSize="9sp"
+                        android:textColor="@color/widget_sub"
+                        android:textSize="11sp"
                         android:textStyle="normal" />
                     <TextView
                         android:id="@+id/h6"
@@ -167,8 +166,8 @@
                         android:includeFontPadding="false"
                         android:maxLines="1"
                         android:text="S"
-                        android:textColor="@color/widget_on_sub"
-                        android:textSize="9sp"
+                        android:textColor="@color/widget_sub"
+                        android:textSize="11sp"
                         android:textStyle="normal" />
                 </LinearLayout>
 
@@ -188,7 +187,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -199,8 +198,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -221,7 +220,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -231,9 +230,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="0"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="1"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -254,7 +253,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -264,9 +263,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="1"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="2"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -287,7 +286,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -297,9 +296,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="2"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="3"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -320,7 +319,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -330,9 +329,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="3"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="4"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -353,7 +352,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -363,9 +362,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="4"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="5"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -386,7 +385,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -396,9 +395,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="5"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="6"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -426,7 +425,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -436,9 +435,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="6"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="7"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -459,7 +458,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -469,9 +468,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="7"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="8"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -492,7 +491,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -502,9 +501,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="8"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="9"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -525,7 +524,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -535,9 +534,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="9"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="10"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -558,7 +557,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -568,9 +567,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="10"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="11"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -591,7 +590,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -601,9 +600,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="11"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="12"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -624,7 +623,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -634,9 +633,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="12"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="13"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -664,7 +663,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -674,9 +673,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="13"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="14"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -697,7 +696,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -707,9 +706,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="14"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="15"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -730,7 +729,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -740,9 +739,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="15"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="16"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -763,7 +762,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -773,9 +772,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="16"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="17"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -796,7 +795,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -806,9 +805,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="17"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="18"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -829,7 +828,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -839,9 +838,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="18"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="19"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -862,7 +861,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -872,9 +871,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="19"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="20"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -902,7 +901,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -912,9 +911,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="20"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="21"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -935,7 +934,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -945,9 +944,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="21"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="22"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -968,7 +967,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -978,9 +977,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="22"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="23"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1001,7 +1000,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1011,9 +1010,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="23"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="24"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1034,7 +1033,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1044,9 +1043,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="24"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="25"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1067,7 +1066,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1077,9 +1076,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="25"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="26"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1100,7 +1099,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1110,9 +1109,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="26"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="27"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1140,7 +1139,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1150,9 +1149,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="27"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="28"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1173,7 +1172,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1183,9 +1182,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="28"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="29"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1206,7 +1205,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1216,9 +1215,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="29"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="30"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1239,7 +1238,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1249,9 +1248,9 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="30"
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:text="31"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1272,7 +1271,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1283,8 +1282,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1305,7 +1304,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1316,8 +1315,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1338,7 +1337,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1349,8 +1348,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1378,7 +1377,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1389,8 +1388,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1411,7 +1410,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1422,8 +1421,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1444,7 +1443,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1455,8 +1454,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1477,7 +1476,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1488,8 +1487,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1510,7 +1509,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1521,8 +1520,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1543,7 +1542,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1554,8 +1553,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1576,7 +1575,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="match_parent"
                             android:paddingBottom="4dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="15sp"
                             android:autoSizeMinTextSize="7sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1587,8 +1586,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text=""
-                            android:textColor="@color/widget_on"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="15sp"
                             android:textStyle="normal" />
 
                         <ImageView
@@ -1603,33 +1602,32 @@
             </LinearLayout>
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginTop="4dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:layout_marginTop="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:baselineAligned="false"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
                         android:id="@+id/up0_tile"
-                        android:layout_width="3dp"
-                        android:layout_height="28dp"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginTop="5dp"
                         android:importantForAccessibility="no"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_bar"
+                        android:src="@drawable/widget_dot"
                         android:tint="#FFF08A1D" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -1637,7 +1635,7 @@
                             android:id="@+id/up0_label"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:autoSizeMaxTextSize="13sp"
+                            android:autoSizeMaxTextSize="14sp"
                             android:autoSizeMinTextSize="10sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1647,8 +1645,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="Weekend"
-                            android:textColor="@color/widget_on"
-                            android:textSize="13sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="14sp"
                             android:textStyle="normal" />
 
                         <TextView
@@ -1656,7 +1654,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="12sp"
                             android:autoSizeMinTextSize="9sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1665,34 +1663,34 @@
                             android:fontFeatureSettings="tnum"
                             android:includeFontPadding="false"
                             android:maxLines="1"
-                            android:text="@string/preview_up_count"
-                            android:textColor="@color/widget_on_sub"
-                            android:textSize="11sp"
+                            android:text="4 days"
+                            android:textColor="@color/widget_sub"
+                            android:textSize="12sp"
                             android:textStyle="normal" />
                     </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
                     android:baselineAligned="false"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
                         android:id="@+id/up1_tile"
-                        android:layout_width="3dp"
-                        android:layout_height="28dp"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginTop="5dp"
                         android:importantForAccessibility="no"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_bar"
+                        android:src="@drawable/widget_dot"
                         android:tint="#FF1E7BF2" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -1700,7 +1698,7 @@
                             android:id="@+id/up1_label"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:autoSizeMaxTextSize="13sp"
+                            android:autoSizeMaxTextSize="14sp"
                             android:autoSizeMinTextSize="10sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1710,8 +1708,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="January"
-                            android:textColor="@color/widget_on"
-                            android:textSize="13sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="14sp"
                             android:textStyle="normal" />
 
                         <TextView
@@ -1719,7 +1717,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="12sp"
                             android:autoSizeMinTextSize="9sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1729,33 +1727,33 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="31 days"
-                            android:textColor="@color/widget_on_sub"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_sub"
+                            android:textSize="12sp"
                             android:textStyle="normal" />
                     </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
                     android:baselineAligned="false"
-                    android:gravity="center_vertical"
                     android:orientation="horizontal">
 
                     <ImageView
                         android:id="@+id/up2_tile"
-                        android:layout_width="3dp"
-                        android:layout_height="28dp"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:layout_marginTop="5dp"
                         android:importantForAccessibility="no"
-                        android:scaleType="fitXY"
-                        android:src="@drawable/widget_bar"
+                        android:src="@drawable/widget_dot"
                         android:tint="#FFE5407F" />
 
                     <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
+                        android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:orientation="vertical">
 
@@ -1763,7 +1761,7 @@
                             android:id="@+id/up2_label"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:autoSizeMaxTextSize="13sp"
+                            android:autoSizeMaxTextSize="14sp"
                             android:autoSizeMinTextSize="10sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1773,8 +1771,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="New Year"
-                            android:textColor="@color/widget_on"
-                            android:textSize="13sp"
+                            android:textColor="@color/widget_ink"
+                            android:textSize="14sp"
                             android:textStyle="normal" />
 
                         <TextView
@@ -1782,7 +1780,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="1dp"
-                            android:autoSizeMaxTextSize="11sp"
+                            android:autoSizeMaxTextSize="12sp"
                             android:autoSizeMinTextSize="9sp"
                             android:autoSizeStepGranularity="1sp"
                             android:autoSizeTextType="uniform"
@@ -1792,8 +1790,8 @@
                             android:includeFontPadding="false"
                             android:maxLines="1"
                             android:text="31 days"
-                            android:textColor="@color/widget_on_sub"
-                            android:textSize="11sp"
+                            android:textColor="@color/widget_sub"
+                            android:textSize="12sp"
                             android:textStyle="normal" />
                     </LinearLayout>
                 </LinearLayout>

@@ -30,6 +30,15 @@ enum class WidgetKind(
     /** Today's row and Time's row side by side, one widget that reads as two (owner's call, 2026-12-12). */
     PAIR(Background.LIGHT),
 
+    /** One UI's pill (owner's call, 2026-12-15): the day in a circle, the month and weekday beside it; Round corners, so fully round. */
+    PILL_DATE(Background.LIGHT, Corners.ROUND),
+
+    /** The Time pill: the hours left today in a circle, the time and the part of the day beside it. */
+    PILL_TIME(Background.LIGHT, Corners.ROUND),
+
+    /** The two pills side by side in one widget, as "Date & time" is the two rows. */
+    PILL_PAIR(Background.LIGHT, Corners.ROUND),
+
     /** The nearest date, the next two weeks under it, the one after; white, soft corners. */
 }
 
@@ -390,7 +399,7 @@ class WidgetPalette private constructor(
             pillInk = l.accent,
         )
 
-        private fun block(dark: Boolean) = if (dark) 0xFF17171A.toInt() else 0xFFFCFCFF.toInt()
+        private fun block(dark: Boolean) = if (dark) 0xFF000000.toInt() else 0xFFFCFCFF.toInt()
 
         /** [a] laid over [b] at [t] (0 to 1), opaque. */
         fun mix(a: Int, b: Int, t: Double): Int {

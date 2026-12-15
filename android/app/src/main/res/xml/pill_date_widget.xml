@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "Date pill" (HomeWidgets, WidgetKind.PILL_DATE): One UI's round pill
+  (owner's call, 2026-12-15): Today's day in a circle, the month and weekday beside it. The same settings as every widget;
+  Round corners by default, which a one-row card draws fully round. One row
+  high; resizes across only.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.blessing.dates.TodayWidgetSettings"
+    android:description="@string/widget_pill_date_description"
+    android:initialLayout="@layout/widget_loading"
+    android:minWidth="180dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="150dp"
+    android:minResizeHeight="40dp"
+    android:previewImage="@drawable/widget_preview_pill_date"
+    android:resizeMode="horizontal"
+    android:targetCellWidth="3"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

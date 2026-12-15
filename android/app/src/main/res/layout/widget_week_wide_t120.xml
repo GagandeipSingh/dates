@@ -39,13 +39,8 @@
 
                 <TextView
                     android:id="@+id/weekday"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:autoSizeMaxTextSize="14sp"
-                    android:autoSizeMinTextSize="9sp"
-                    android:autoSizeStepGranularity="1sp"
-                    android:autoSizeTextType="uniform"
                     android:letterSpacing="0.06"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
@@ -59,8 +54,15 @@
 
                 <TextView
                     android:id="@+id/week"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:autoSizeMaxTextSize="14sp"
+                    android:autoSizeMinTextSize="11sp"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
                     android:fontFeatureSettings="tnum"
@@ -84,9 +86,9 @@
                     android:id="@+id/day"
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
-                    android:layout_weight="0.42"
+                    android:layout_weight="0.36"
                     android:layout_marginStart="-3dp"
-                    android:autoSizeMaxTextSize="86sp"
+                    android:autoSizeMaxTextSize="96sp"
                     android:autoSizeMinTextSize="24sp"
                     android:autoSizeStepGranularity="1sp"
                     android:autoSizeTextType="uniform"
@@ -98,28 +100,53 @@
                     android:maxLines="1"
                     android:text="1"
                     android:textColor="@color/widget_ink"
-                    android:textSize="86sp"
+                    android:textSize="96sp"
                     android:textStyle="bold" />
 
-                <TextView
-                    android:id="@+id/info"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="0.58"
                     android:layout_marginStart="8dp"
-                    android:autoSizeMaxTextSize="20sp"
-                    android:autoSizeMinTextSize="11sp"
-                    android:autoSizeStepGranularity="1sp"
-                    android:autoSizeTextType="uniform"
-                    android:ellipsize="end"
-                    android:fontFamily="sans-serif-medium"
-                    android:fontFeatureSettings="tnum"
-                    android:includeFontPadding="false"
-                    android:maxLines="1"
-                    android:text="December 2026"
-                    android:textColor="@color/widget_ink"
-                    android:textSize="20sp"
-                    android:textStyle="normal" />
+                    android:layout_weight="0.64"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/info"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:autoSizeMaxTextSize="20sp"
+                        android:autoSizeMinTextSize="11sp"
+                        android:autoSizeStepGranularity="1sp"
+                        android:autoSizeTextType="uniform"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="December 2026"
+                        android:textColor="@color/widget_ink"
+                        android:textSize="20sp"
+                        android:textStyle="normal" />
+
+                    <TextView
+                        android:id="@+id/info2"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:autoSizeMaxTextSize="14sp"
+                        android:autoSizeMinTextSize="9sp"
+                        android:autoSizeStepGranularity="1sp"
+                        android:autoSizeTextType="uniform"
+                        android:ellipsize="end"
+                        android:fontFamily="sans-serif-medium"
+                        android:fontFeatureSettings="tnum"
+                        android:includeFontPadding="false"
+                        android:maxLines="1"
+                        android:text="16 days left this year"
+                        android:textColor="@color/widget_sub"
+                        android:textSize="14sp"
+                        android:textStyle="normal" />
+                </LinearLayout>
             </LinearLayout>
 
             <LinearLayout
@@ -248,7 +275,9 @@
                         android:id="@+id/wd0"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:autoSizeMaxTextSize="17sp"
+                        android:paddingStart="3dp"
+                        android:paddingEnd="3dp"
+                        android:autoSizeMaxTextSize="13sp"
                         android:autoSizeMinTextSize="9sp"
                         android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
@@ -260,13 +289,15 @@
                         android:maxLines="1"
                         android:text="30"
                         android:textColor="@color/widget_ink"
-                        android:textSize="17sp"
+                        android:textSize="13sp"
                         android:textStyle="normal" />
 
                     <ImageView
                         android:id="@+id/wm0"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginEnd="2dp"
                         android:importantForAccessibility="no"
                         android:scaleType="centerInside"
                         android:visibility="gone" />
@@ -280,7 +311,9 @@
                         android:id="@+id/wd1"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:autoSizeMaxTextSize="17sp"
+                        android:paddingStart="3dp"
+                        android:paddingEnd="3dp"
+                        android:autoSizeMaxTextSize="13sp"
                         android:autoSizeMinTextSize="9sp"
                         android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
@@ -292,13 +325,15 @@
                         android:maxLines="1"
                         android:text="1"
                         android:textColor="@color/widget_ink"
-                        android:textSize="17sp"
+                        android:textSize="13sp"
                         android:textStyle="normal" />
 
                     <ImageView
                         android:id="@+id/wm1"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginEnd="2dp"
                         android:importantForAccessibility="no"
                         android:scaleType="centerInside"
                         android:visibility="gone" />
@@ -312,7 +347,9 @@
                         android:id="@+id/wd2"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:autoSizeMaxTextSize="17sp"
+                        android:paddingStart="3dp"
+                        android:paddingEnd="3dp"
+                        android:autoSizeMaxTextSize="13sp"
                         android:autoSizeMinTextSize="9sp"
                         android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
@@ -324,13 +361,15 @@
                         android:maxLines="1"
                         android:text="2"
                         android:textColor="@color/widget_ink"
-                        android:textSize="17sp"
+                        android:textSize="13sp"
                         android:textStyle="normal" />
 
                     <ImageView
                         android:id="@+id/wm2"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginEnd="2dp"
                         android:importantForAccessibility="no"
                         android:scaleType="centerInside"
                         android:visibility="gone" />
@@ -344,7 +383,9 @@
                         android:id="@+id/wd3"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:autoSizeMaxTextSize="17sp"
+                        android:paddingStart="3dp"
+                        android:paddingEnd="3dp"
+                        android:autoSizeMaxTextSize="13sp"
                         android:autoSizeMinTextSize="9sp"
                         android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
@@ -356,13 +397,15 @@
                         android:maxLines="1"
                         android:text="3"
                         android:textColor="@color/widget_ink"
-                        android:textSize="17sp"
+                        android:textSize="13sp"
                         android:textStyle="normal" />
 
                     <ImageView
                         android:id="@+id/wm3"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginEnd="2dp"
                         android:importantForAccessibility="no"
                         android:scaleType="centerInside"
                         android:visibility="gone" />
@@ -376,7 +419,9 @@
                         android:id="@+id/wd4"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:autoSizeMaxTextSize="17sp"
+                        android:paddingStart="3dp"
+                        android:paddingEnd="3dp"
+                        android:autoSizeMaxTextSize="13sp"
                         android:autoSizeMinTextSize="9sp"
                         android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
@@ -388,13 +433,15 @@
                         android:maxLines="1"
                         android:text="4"
                         android:textColor="@color/widget_ink"
-                        android:textSize="17sp"
+                        android:textSize="13sp"
                         android:textStyle="normal" />
 
                     <ImageView
                         android:id="@+id/wm4"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginEnd="2dp"
                         android:importantForAccessibility="no"
                         android:scaleType="centerInside"
                         android:visibility="gone" />
@@ -408,7 +455,9 @@
                         android:id="@+id/wd5"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:autoSizeMaxTextSize="17sp"
+                        android:paddingStart="3dp"
+                        android:paddingEnd="3dp"
+                        android:autoSizeMaxTextSize="13sp"
                         android:autoSizeMinTextSize="9sp"
                         android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
@@ -420,13 +469,15 @@
                         android:maxLines="1"
                         android:text="5"
                         android:textColor="@color/widget_ink"
-                        android:textSize="17sp"
+                        android:textSize="13sp"
                         android:textStyle="normal" />
 
                     <ImageView
                         android:id="@+id/wm5"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginEnd="2dp"
                         android:importantForAccessibility="no"
                         android:scaleType="centerInside"
                         android:visibility="gone" />
@@ -440,7 +491,9 @@
                         android:id="@+id/wd6"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:autoSizeMaxTextSize="17sp"
+                        android:paddingStart="3dp"
+                        android:paddingEnd="3dp"
+                        android:autoSizeMaxTextSize="13sp"
                         android:autoSizeMinTextSize="9sp"
                         android:autoSizeStepGranularity="1sp"
                         android:autoSizeTextType="uniform"
@@ -452,13 +505,15 @@
                         android:maxLines="1"
                         android:text="6"
                         android:textColor="@color/widget_ink"
-                        android:textSize="17sp"
+                        android:textSize="13sp"
                         android:textStyle="normal" />
 
                     <ImageView
                         android:id="@+id/wm6"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
+                        android:layout_marginStart="2dp"
+                        android:layout_marginEnd="2dp"
                         android:importantForAccessibility="no"
                         android:scaleType="centerInside"
                         android:visibility="gone" />

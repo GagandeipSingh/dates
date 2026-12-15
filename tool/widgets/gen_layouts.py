@@ -397,7 +397,8 @@ def grid(head_sp, cell_sp, row_h=None, lift=None, marks=True):
     for r in range(6):
         def cell(n):
             pad = {'paddingBottom': lift} if lift else {}
-            text = str(n - 1) if 0 < n < 32 else ''
+            # A month starting on a Tuesday (December 2026), as the list's previews show it.
+            text = str(n) if 0 < n < 32 else ''
             if marks:
                 return marked(n, tv(f'c{n}', text, cell_sp, 'widget_ink', 'm', width='match_parent', height='match_parent',
                                     gravity='center', auto=(7, cell_sp), extra=pad or None))
@@ -531,7 +532,7 @@ w('widget_week_wide.xml', root('"Date", wide but short: the weekday and the week
 
 {ind(tv('weekday', 'TUESDAY', 12, 'widget_accent_text', 's', width='0dp', caps=True, auto=(9, 12), extra={'layout_weight': '1'}), 8)}
 
-{ind(tv('week', 'Week 49 · Day 335', 12, 'widget_sub', 'm'), 8)}
+{ind(tv('week', 'Week 49 · Day 335', 10, 'widget_sub', 'm', extra={'layout_marginStart': '10dp'}), 8)}
     </LinearLayout>
 
     <LinearLayout
@@ -542,12 +543,22 @@ w('widget_week_wide.xml', root('"Date", wide but short: the weekday and the week
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-{ind(tv('day', '1', 72, 'widget_ink', 'b', width='0dp', height='match_parent', auto=(24, 72), gravity='start|center_vertical', extra={'layout_weight': '0.42', 'layout_marginStart': '-3dp'}), 8)}
+{ind(tv('day', '1', 80, 'widget_ink', 'b', width='0dp', height='match_parent', auto=(24, 80), gravity='start|center_vertical', extra={'layout_weight': '0.36', 'layout_marginStart': '-3dp'}), 8)}
 
-{ind(tv('info', 'December 2026', 17, 'widget_ink', 's', width='0dp', auto=(11, 17), extra={'layout_weight': '0.58', 'layout_marginStart': '8dp'}), 8)}
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="0.64"
+            android:orientation="vertical">
+
+{ind(tv('info', 'December 2026', 17, 'widget_ink', 's', width='match_parent', auto=(11, 17)), 12)}
+
+{ind(tv('info2', '16 days left this year', 12, 'widget_sub', 'm', width='match_parent', auto=(9, 12), extra={'layout_marginTop': '3dp'}), 12)}
+        </LinearLayout>
     </LinearLayout>
 
-{ind(strip(14), 4)}
+{ind(strip(11), 4)}
 </LinearLayout>"""))
 
 
@@ -691,11 +702,78 @@ def upcoming(name, what, pad, gap, row_h,  # row_h: unused now, the weeks share 
 # Two rows of a 5-column grid: compact. Taller cells (a 4-column grid, or the
 # user's own resize) get the roomy twin, so the month never stretches.
 # Short cells (a 5 x 6 grid): compact, so a six-week month still fits.
-upcoming('widget_upcoming.xml', 'two short rows', ('18dp', '16dp', '22dp'), '8dp', '22dp', 9, 11, 12, {'gap': '12dp', 'bar': '28dp', 'label_sp': 13, 'count_sp': 11}, list_top='4dp', lift='4dp', list_start='24dp', month_w='2.1')
+upcoming('widget_upcoming.xml', 'two short rows', ('20dp', '16dp', '20dp'), '8dp', '22dp', 9, 11, 12, {'gap': '12dp', 'bar': '28dp', 'label_sp': 13, 'count_sp': 11}, list_top='4dp', lift='4dp', list_start='14dp', month_w='2.3')
 # Two rows of a 5 x 5 grid: the same, a size up.
-upcoming('widget_upcoming_mid.xml', 'two rows', ('20dp', '16dp', '24dp'), '8dp', '26dp', 9, 12, 12, {'gap': '14dp', 'bar': '28dp', 'label_sp': 13, 'count_sp': 11}, lift='4dp', list_start='26dp', month_w='2.1')
-upcoming('widget_upcoming_tall.xml', 'tall', ('24dp', '28dp', '26dp'), '12dp', '28dp', 11, 14, 14,
-         {'gap': '24dp', 'bar': '40dp', 'label_sp': 16, 'count_sp': 13}, lift='4dp', list_start='30dp', month_w='2.1')
+upcoming('widget_upcoming_mid.xml', 'two rows', ('20dp', '16dp', '20dp'), '8dp', '26dp', 9, 12, 12, {'gap': '14dp', 'bar': '28dp', 'label_sp': 13, 'count_sp': 11}, lift='4dp', list_start='16dp', month_w='2.3')
+upcoming('widget_upcoming_tall.xml', 'tall', ('16dp', '26dp', '18dp'), '12dp', '28dp', 11, 14, 14,
+         {'gap': '22dp', 'bar': '40dp', 'label_sp': 15, 'count_sp': 13}, lift='4dp', list_start='14dp', month_w='2.6')
+
+
+def strip_item(i, label_sp=13, count_sp=11):
+    """One date under the month, side by side with the next two: a colour dot, what, and how far."""
+    icon, colour, count, label = ITEMS[i]
+    return f"""<LinearLayout
+    android:layout_width="0dp"
+    android:layout_height="wrap_content"
+    android:layout_weight="1"{'' if i == 0 else NL + '    android:layout_marginStart="8dp"'}
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/up{i}_tile"
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:layout_marginTop="5dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/widget_dot"
+        android:tint="{colour}" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+{ind(tv(f'up{i}_label', label, label_sp, 'widget_ink', 's', width='match_parent', auto=(10, label_sp)), 8)}
+
+{ind(tv(f'up{i}_count', count, count_sp, 'widget_sub', 'm', width='match_parent', auto=(9, count_sp), extra={'layout_marginTop': '1dp'}), 8)}
+    </LinearLayout>
+</LinearLayout>"""
+
+
+# Narrow and tall (owner, 2026-12-15: four of five columns squeezed the month
+# beside the list): the month across the whole card, the next three under it.
+w('widget_upcoming_stack.xml', root('"Coming up", narrow: this month across the card, your dates in their colours and today circled; the next three in a row under it.', 'widget_bg_default', f"""<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="16dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="16dp">
+
+{ind(tv('month', 'DECEMBER', 14, 'widget_accent_text', 's', width='match_parent', caps=True, auto=(9, 14), extra={'layout_marginStart': '6dp', 'layout_marginBottom': '6dp'}), 4)}
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+{ind(grid(11, 15, None, '4dp', marks=True), 8)}
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+{ind((NL * 2).join(strip_item(k, 14, 12) for k in range(3)), 8)}
+    </LinearLayout>
+</LinearLayout>"""))
 
 
 def fortnight(n=10, row='30dp', day_sp=13):
@@ -972,45 +1050,72 @@ w('widget_today_big.xml', root('"Today", large (three rows and more): the weekda
 </LinearLayout>''', art=True))
 
 # ---- the widget list's previews ---------------------------------------------------
-def preview(src, dst, edits, comment):
-    import re
-    with open(os.path.join(RES, 'layout', src), encoding='utf-8') as f:
-        x = f.read()
-    for a, b in edits:
-        x, n = re.subn(a, b, x)
-        assert n >= 1, (dst, a)
-    x = x.replace('<!-- ', f'<!-- The widget list\'s preview ({comment}); generated from {src}, every colour in XML. ', 1)
-    with open(os.path.join(RES, 'layout', dst), 'w', encoding='utf-8', newline='\n') as f:
-        f.write(x)
+# None here: every launcher shows the still images (res/drawable[-night]-nodpi/
+# widget_preview_*.png), drawn from the real widgets by WidgetPreviewImageTest.
+# Hand-made sample layouts drifted from the widgets (a clock cut to "5:...", a
+# month misnumbered, colours the widget never lands in).
 
 
-# A tint keeps a white image opaque (SRC_ATOP), so a faint fill is the view's
-# alpha over plain white; the bar's fill is cut to its share by scale.
-preview('widget_row.xml', 'preview_today.xml', [
-    (r'(\s+)android:id="@\+id/side_box"', r'\1android:id="@+id/side_box"\1android:visibility="gone"'),
-    (r'@drawable/sky_day_default', '@drawable/sky_night_default'),
-], 'Today at 2 x 1 on the night colour (the list always shows graphite): the weekday over the date and month')
-preview('widget_week.xml', 'preview_date.xml', [
-    (r'(\s+)android:id="@\+id/wd1"', r'\1android:id="@+id/wd1"\1android:background="@drawable/cal_today"'),
-    (r'(?s)(android:id="@\+id/wd1"(?:(?!/>).)*?)@color/widget_ink', r'\1@color/widget_bg'),
-    (r'(?s)(android:id="@\+id/wd0"(?:(?!/>).)*?)@color/widget_ink', r'\1@color/widget_sub'),
-    # White in the list whatever the phone's theme: fixed colours, no night twin.
-    (r'@color/widget_(bg|ink|sub|accent_text)"', r'@color/preview_light_\1"'),
-    (r'@drawable/cal_today"', '@drawable/preview_cal_today"'),
-], 'Date at 2 x 2 in white, this week with the 1st circled; white in dark mode too')
-preview('widget_upcoming.xml', 'preview_upcoming.xml', [
-    # The phone's own corners in the list: a card drawn inside the preview
-    # with its own corners was cut on some launchers.
-    (r'@drawable/widget_bg_default', '@drawable/solid_slate_default'),
-    (r'@color/widget_ink', '@color/widget_on'),
-    (r'@color/widget_sub', '@color/widget_on_sub'),
-    (r'android:text="4 days"', 'android:text="@string/preview_up_count"'),
-], 'Coming up at 4 x 2 on the Slate gradient with the phone\'s own corners')
+# The pills (owner's call, 2026-12-15, after One UI's own pill): a circle at the
+# start, two lines beside it. The card is the same card as every widget (its
+# background, colour and corners from the settings); a pill kind only starts on
+# Round corners, which a one-row card draws fully round. The circle is tinted
+# in code (the style's track colour), its text sized to stay inside it.
+def pill(comment, disc, top, bottom):
+    return root(comment, 'sky_day_default', f'''<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="7dp"
+    android:paddingEnd="14dp">
 
-preview('widget_time_row.xml', 'preview_time.xml', [
-    (r'@drawable/sky_day_default', '@drawable/sky_night_default'),
-    (r'android:text="EVENING"', 'android:text="NIGHT"'),
-], 'Time at 2 x 1 on the night colour (the list always shows graphite): the part of the day over the time')
+{ind(disc, 4)}
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+{ind(top, 8)}
+
+{ind(bottom, 8)}
+    </LinearLayout>
+</LinearLayout>''')
+
+
+DISC = {'background': '@drawable/pill_disc', 'gravity': 'center'}
+w('widget_pill_date.xml', pill('"Date pill": today\'s day in a circle, the month and the weekday beside it.',
+    tv('day', '15', 18, 'widget_on', 'm', width='48dp', height='48dp', auto=(10, 18), extra=DISC),
+    tv('month', 'DEC', 16, 'widget_on', 'b'),
+    tv('weekday', 'Tuesday', 11, 'widget_on', 's', extra={'layout_marginTop': '1dp'})))
+
+w('widget_pill_time.xml', pill('"Time pill": the hours left today in a circle, the time with AM/PM and the part of the day beside it.',
+    f'''<LinearLayout
+    android:id="@+id/disc"
+    android:layout_width="48dp"
+    android:layout_height="48dp"
+    android:background="@drawable/pill_disc"
+    android:gravity="center"
+    android:orientation="vertical">
+
+{ind(tv('left_n', '4h', 16, 'widget_on', 'm', gravity='center'), 4)}
+
+{ind(tv('left_label', 'left', 9, 'widget_on_sub', 'r', gravity='center', extra={'layout_marginTop': '1dp'}), 4)}
+</LinearLayout>''',
+    f'''<LinearLayout
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:baselineAligned="true"
+    android:orientation="horizontal">
+
+{ind(clock('time', 17, 'widget_on', weight='b'), 4)}
+
+{ind(clock('ampm', 11, 'widget_on', f12='a', f24='', weight='b', extra={'layout_marginStart': '3dp'}), 4)}
+</LinearLayout>''',
+    tv('weekday', 'Evening', 11, 'widget_on', 's', extra={'layout_marginTop': '1dp'})))
 
 
 # ---- Text size: every layout again at each step of the slider -------------------------
@@ -1020,7 +1125,11 @@ preview('widget_time_row.xml', 'preview_time.xml', [
 # launcher inflates a layout as written, so each step is its own layout, chosen
 # in code (WidgetIds.TEXT).
 import re as _re
-TEXT_STEPS = [90, 110, 120, 130]
+# 70 and 80 are never on the slider: the code steps down to them only when
+# a big phone font would otherwise cut a word (HomeWidgets.build, WidgetFit).
+# 140 to 160 are never on the slider either: a cell with room to spare grows
+# its text up to them (HomeWidgets.pick), so a tall cell is not left empty.
+TEXT_STEPS = [70, 80, 90, 110, 120, 130, 140, 150, 160]
 SCALES = {f't{p}': p / 100 for p in TEXT_STEPS}
 for suffix, k in SCALES.items():
     for name in WIDGETS:
@@ -1028,6 +1137,12 @@ for suffix, k in SCALES.items():
             x = f.read()
         grow = lambda m: f'{m.group(1)}="{round(int(m.group(2)) * k)}sp"'
         x = _re.sub(r'(android:textSize|android:autoSizeMaxTextSize)="(\d+)sp"', grow, x)
+        if k < 0.9:
+            # The fit-only steps stand in for a big phone font, which grows the
+            # floor too: there the floor shrinks with them, or a label at its
+            # floor would still end in "...".
+            shrink = lambda m: f'android:autoSizeMinTextSize="{max(6, round(int(m.group(1)) * k / 0.9))}sp"'
+            x = _re.sub(r'android:autoSizeMinTextSize="(\d+)sp"', shrink, x)
         # A scaled-down largest size must stay above the smallest: Android
         # refuses max <= min and the whole widget fails to load.
         def keep_order(m):

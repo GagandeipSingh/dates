@@ -152,16 +152,16 @@ class TodayWidgetTest {
         assertEquals(HomeWidgets.Shape.ROW_WIDE, w.shapeFor(t, 373f, 94f))    // 4 x 1
         assertEquals(HomeWidgets.Shape.TODAY, w.shapeFor(t, 179f, 200f))      // 2 x 2
         assertEquals(HomeWidgets.Shape.TODAY, w.shapeFor(t, 179f, 305f))      // 2 x 3
-        // 3 x 2: the square layout, roomy; side by side only from 4 wide.
-        assertEquals(HomeWidgets.Shape.TODAY, w.shapeFor(t, 272f, 200f))
+        // 3 x 2 at Pixel's 272 dp: side by side (TODAY_WIDE_MIN_W is 240).
+        assertEquals(HomeWidgets.Shape.TODAY_WIDE, w.shapeFor(t, 272f, 200f))
         assertEquals(HomeWidgets.Shape.TODAY_WIDE, w.shapeFor(t, 373f, 200f)) // 4 x 2
         assertEquals(HomeWidgets.Shape.TODAY_BIG, w.shapeFor(t, 373f, 305f))  // 4 x 3 (forced): its large design
         // Samsung's smaller cells: a compact square, never a clipped tall one.
         assertEquals(HomeWidgets.Shape.TINY, w.shapeFor(t, 70f, 74f))
         assertEquals(HomeWidgets.Shape.TODAY_S, w.shapeFor(t, 156f, 160f))
         assertEquals(HomeWidgets.Shape.TODAY_S, w.shapeFor(t, 126f, 130f))
-        assertEquals(HomeWidgets.Shape.TODAY_WIDE, w.shapeFor(t, 330f, 160f))
-        assertEquals(HomeWidgets.Shape.ROW_WIDE, w.shapeFor(t, 265f, 62f))
+        assertEquals(HomeWidgets.Shape.TODAY_WIDE_S, w.shapeFor(t, 330f, 160f))  // Samsung 4 x 2: no days-left lines
+        assertEquals(HomeWidgets.Shape.ROW_WIDE_S, w.shapeFor(t, 265f, 62f))  // Samsung one row: no days-left line
         // A wide cell too short for the ring stays a row.
         assertEquals(HomeWidgets.Shape.ROW_WIDE, w.shapeFor(t, 373f, 115f))
         assertEquals(HomeWidgets.Shape.TINY, w.shapeFor(t, 0f, 0f))
@@ -170,8 +170,9 @@ class TodayWidgetTest {
         // A square too small for the month without crowding: the date over this week.
         assertEquals(HomeWidgets.Shape.WEEK_ROOMY, w.shapeFor(d, 179f, 200f))
         assertEquals(HomeWidgets.Shape.WEEK, w.shapeFor(d, 156f, 160f))
-        // Tall enough: the month.
-        assertEquals(HomeWidgets.Shape.DATE, w.shapeFor(d, 179f, 305f))
+        // A tall narrow cell: the date over a roomy week (WEEK_ROOMY_T), not
+        // the month squeezed into 179 dp.
+        assertEquals(HomeWidgets.Shape.WEEK_ROOMY_T, w.shapeFor(d, 179f, 305f))
         // Too narrow for the month's numbers: a calendar page.
         assertEquals(HomeWidgets.Shape.PAGE, w.shapeFor(d, 100f, 130f))
         // A 2 x 2 on a narrow grid (ColorOS reports 118 x 216): still the week.
@@ -193,10 +194,12 @@ class TodayWidgetTest {
             for (p in listOf(90, 110, 120, 130)) assertTrue("$shape $p%", WidgetIds.TEXT.getValue(p).containsKey(shape.layout))
         }
         val u = WidgetKind.UPCOMING
-        assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 373f, 183f))  // two rows of a 5 x 6 grid
-        assertEquals(HomeWidgets.Shape.UPCOMING_MID, w.shapeFor(u, 373f, 223f))  // two rows of a 5 x 5 grid
+        // Two rows (5 x 6 and 5 x 5 grids, a 3 x 2): the month's week over
+        // the coming dates (owner, 2026-12-15).
+        assertEquals(HomeWidgets.Shape.UPCOMING_STACK_M, w.shapeFor(u, 373f, 183f))
+        assertEquals(HomeWidgets.Shape.UPCOMING_STACK_M, w.shapeFor(u, 373f, 223f))
         assertEquals(HomeWidgets.Shape.UPCOMING_TALL, w.shapeFor(u, 373f, 305f))  // taller cells: the roomy twin, never stretched
-        assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 272f, 200f))
+        assertEquals(HomeWidgets.Shape.UPCOMING_STACK_M, w.shapeFor(u, 272f, 200f))
         assertEquals(HomeWidgets.Shape.UPCOMING, w.shapeFor(u, 330f, 160f))
         // Too short for the header: the cards alone.
         assertEquals(HomeWidgets.Shape.UPCOMING_S, w.shapeFor(u, 330f, 130f))
@@ -418,10 +421,10 @@ class TodayWidgetTest {
         val primaryText = listOf(
             0xFFCF3B2B to 0xFFD9584A, // Coral
             0xFF2A6FD8 to 0xFF6D9CE4, // Ocean
-            0xFF342ACB to 0xFF8079E3, // Iris
+            0xFF342ACB to 0xFF7068E0, // Iris (the black dark card reads it unlifted)
             0xFF107F63 to 0xFF65ECCA, // Mint
             0xFFB0600B to 0xFFF4AB5C, // Sunset
-            0xFFCC3F74 to 0xFFD25786, // Rose
+            0xFFCC3F74 to 0xFFD04F80, // Rose (the black dark card reads it unlifted)
             0xFF474C54 to 0xFFD3D5DA, // Graphite
         )
         val primary = listOf(
@@ -522,7 +525,6 @@ class TodayWidgetTest {
         val layouts = listOf(
             "widget_tiny", "widget_row", "widget_today", "widget_today_wide",
             "widget_date", "widget_date_wide", "widget_week", "widget_week_wide", "widget_upcoming",
-            "preview_today", "preview_date", "preview_upcoming",
         )
         // Only views a home screen may draw (RemoteViews' allowed classes).
         val allowed = setOf("FrameLayout", "LinearLayout", "TextView", "ImageView")

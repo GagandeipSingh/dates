@@ -5,7 +5,9 @@ Run after the capture test (see test/store_art_test.dart):
     flutter test test/store_art_test.dart --dart-define=STORE_ART=true
     python tool/store_art.py
 
-Reads build/store_art/raw/<device>_<shot>.png and writes every image under
+Reads build/store_art/raw/<device>_<shot>.png (and, for the home-screen
+shots no test can draw, real phone captures in store/device_raw/<shot>.png)
+and writes every image under
 store/ at its fixed size: a caption (headline, the accent on its second
 half, a subline), a device frame holding the real screen with only the
 thin gesture handle at its foot (gesture navigation, never 3-button), and
@@ -22,13 +24,17 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "build", "store_art", "raw")
+# Real phone screenshots (1080 x 2400, an Oppo at 360 dp wide): the widgets
+# live on a launcher, which a widget test cannot draw. Cleaned of the status
+# bar's speed meter and other apps' icons; they carry their own gesture handle.
+DEVICE_RAW = os.path.join(ROOT, "store", "device_raw")
 STORE = os.path.join(ROOT, "store")
 FONTS = os.path.join(ROOT, "assets", "fonts")
 # Where the images go: store/ itself, or a staging folder to check first.
 OUT = os.environ.get("STORE_ART_OUT", STORE)
 
 # Logical widths of the captures (test/store_art_test.dart), for dp maths.
-LOGICAL_W = {"phone": 412, "tablet": 1280, "square": 840, "desktop": 1280}
+LOGICAL_W = {"phone": 412, "tablet": 1280, "square": 840, "desktop": 1280, "device": 360}
 
 ACCENT = (242, 140, 40)
 LIGHT = dict(
@@ -44,6 +50,12 @@ DARK = dict(
 
 # stem -> (line 1, accent line, subline, long subline)
 SHOTS = {
+    "07_widgets": ("Widgets that", "fit your phone",
+                   "Long-press any widget to style it",
+                   "Long-press any widget to style it"),
+    "08_style": ("Style it", "your way",
+                 "Daily colour, corners and text size",
+                 "Daily colour, corners and text size"),
     "01_today": ("Your day,", "at a glance",
                  "Week, day of year and what's coming up",
                  "Week, day of year and what's coming up"),
@@ -64,6 +76,8 @@ SHOTS = {
                     "Seven colours, light or dark, your date format"),
 }
 ORDER = list(SHOTS)
+# Phone-only shots from a real phone (store/device_raw); Play shows them first.
+DEVICE_SHOTS = [s for s in ORDER if os.path.exists(os.path.join(DEVICE_RAW, f"{s}.png"))]
 
 
 def font(weight: str, size: float) -> ImageFont.FreeTypeFont:
@@ -118,8 +132,9 @@ def device(screen: Image.Image, height: int, pal: dict, device_kind: str,
     shot = shot.convert("RGBA")
     dp = inner_w / LOGICAL_W[device_kind]
     hero = None
-    if stem:
-        meta = json.load(open(os.path.join(RAW, f"{device_kind}_{stem}.json")))
+    meta_path = os.path.join(RAW, f"{device_kind}_{stem}.json") if stem else ""
+    if stem and os.path.exists(meta_path):
+        meta = json.load(open(meta_path))
         # A card that reaches down to the screen's own bottom bar is not
         # lifted: enlarged, it would cover the bar's buttons.
         if "hero" in meta and meta["hero"][3] < meta["height"] * 0.82:
@@ -131,7 +146,7 @@ def device(screen: Image.Image, height: int, pal: dict, device_kind: str,
             ImageDraw.Draw(m).rounded_rectangle((0, 0, card.width - 1, card.height - 1), rad, fill=255)
             card.putalpha(m)
             hero = (card, l + bezel, t + bezel)
-    if device_kind != "desktop":
+    if device_kind not in ("desktop", "device"):
         # The gesture handle: 108 x 4 dp, 8 dp above the bottom edge.
         over = Image.new("RGBA", shot.size, (0, 0, 0, 0))
         od = ImageDraw.Draw(over)
@@ -188,6 +203,8 @@ def place(canvas: Image.Image, dev: Image.Image, x: int, y: int, dark: bool):
 
 
 def raw(kind: str, stem: str) -> Image.Image:
+    if kind == "device":
+        return Image.open(os.path.join(DEVICE_RAW, f"{stem}.png"))
     return Image.open(os.path.join(RAW, f"{kind}_{stem}.png"))
 
 
@@ -212,6 +229,8 @@ def portrait(W: int, H: int, stem: str, kind: str, long_sub=False) -> Image.Imag
     draw_center(d, W / 2, 204 * s, l2, hf, ACCENT)
     draw_center(d, W / 2, 342 * s, sub_long if long_sub else sub, sf, pal["sub"])
     top = round(444 * s)
+    if stem in DEVICE_SHOTS:
+        kind = "device"
     dev = device(raw(kind, stem), H - top - round(48 * s), pal, kind, 0.075, stem)
     place(img, dev, (W - dev.width) // 2, top, pal is DARK)
     return img
@@ -302,7 +321,16 @@ def feature_graphic():
 
 
 def main():
+    # STORE_ART_ONLY=07_widgets,08_style renders just those (no capture needed).
+    only = [x for x in os.environ.get("STORE_ART_ONLY", "").split(",") if x]
+    for stem in DEVICE_SHOTS:
+        if not only or stem in only:
+            save(portrait(1080, 1920, stem, "phone"), "phone", f"{stem}.png")
+    if only and all(x in DEVICE_SHOTS for x in only):
+        return
     for stem in ORDER:
+        if stem in DEVICE_SHOTS or (only and stem not in only):
+            continue
         save(portrait(1080, 1920, stem, "phone"), "phone", f"{stem}.png")
         save(landscape(1920, 1080, stem), "tablet_10in", f"{stem}.png")
         save(landscape(1920, 1080, stem, "desktop"), "desktop", f"{stem}.png")

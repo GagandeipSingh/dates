@@ -66,6 +66,9 @@ abstract class DatesWidget(private val kind: WidgetKind) : AppWidgetProvider() {
         newOptions: Bundle,
     ) {
         // Resized: Android 11 and older pick the layout from the size here.
+        // Fresh sizes: note the grid they were measured on (ColorOS keeps
+        // them after a grid change, see HomeWidgets.gridFixed).
+        HomeWidgets.noteGrid(context, id, newOptions)
         HomeWidgets.draw(context, manager, id, kind)
     }
 
@@ -81,6 +84,7 @@ abstract class DatesWidget(private val kind: WidgetKind) : AppWidgetProvider() {
 
     override fun onDeleted(context: Context, ids: IntArray) {
         WidgetStyle.delete(context, ids)
+        HomeWidgets.forgetGrid(context, ids)
     }
 
     /** Restored from a backup on a new phone: the ids change, the look moves. */
@@ -106,6 +110,11 @@ class TimeWidget : DatesWidget(WidgetKind.TIME)
 /** "Date & time": Today's row and Time's row in one widget, each its own card. */
 class PairWidget : DatesWidget(WidgetKind.PAIR)
 
+/** "Date pill", "Time pill" and both side by side: One UI's round pill. */
+class PillDateWidget : DatesWidget(WidgetKind.PILL_DATE)
+class PillTimeWidget : DatesWidget(WidgetKind.PILL_TIME)
+class PillPairWidget : DatesWidget(WidgetKind.PILL_PAIR)
+
 object HomeWidgets {
     private const val TAG = "HomeWidgets"
     private const val PREVIEW_PREFS = "today_widget_preview"
@@ -126,6 +135,13 @@ object HomeWidgets {
      */
     const val DATE_WIDE_MIN_W = 300f
 
+    /**
+     * From this width Today takes its two cards: a 5 x 6 ColorOS grid's
+     * 2-row cell (about 254 x 160 dp) drew the one-row card floating in it
+     * (owner, 2026-12-15).
+     */
+    const val TODAY_WIDE_MIN_W = 240f
+
     /** From this width the month grid's numbers stand apart. */
     const val GRID_MIN_W = 115f
 
@@ -142,10 +158,50 @@ object HomeWidgets {
     const val MONTH_WIDE_MIN_H = 180f
 
     /** From this height a wide widget fits its ring above the week. */
-    const val WIDE_MIN_H = 120f
+    const val WIDE_MIN_H = 140f
+
+    /**
+     * From this height a one-row widget has room for its card's third line
+     * (the days left) and "Coming up" for the weekday letters over its strip.
+     * Samsung's one-row cell (about 62 dp) is shorter: those lines go, as a
+     * Samsung-sized square drops its month, rather than being cut.
+     */
+    const val ROW_ROOMY_H = 70f
+
+    /**
+     * From this height a wide Today fits the days left under both its cards.
+     * Samsung's 4 x 2 (about 160 dp) is shorter: the cards keep their name,
+     * percentage and bar, and the days-left lines go.
+     */
+    const val WIDE_ROOMY_H = 175f
+
+    /**
+     * From this height a small square (Samsung's 2 x 2, about 130 dp) keeps
+     * its big date or time whole beside the card. Shorter (a landscape cell)
+     * takes the one-row layout instead of squeezing the date out.
+     */
+    const val SQUARE_S_MIN_H = 125f
+
+    /**
+     * From this width the Time row fits "12:59 PM" (ColorOS's 2 columns,
+     * about 118 dp). Narrower, the AM/PM goes, as the small square drops it.
+     */
+    const val TIME_ROW_MIN_W = 118f
+
+    /** From this width the Time row fits "AFTERNOON" and "12:59 PM" beside its card. */
+    const val TIME_ROW_WIDE_MIN_W = 250f
+
+    /** From this height the wide Time fits the large time over its card. */
+    const val TIME_WIDE_MIN_H = 160f
+
+    /** From this height the small Date fits the date over this week at full size (Samsung's 2 x 2 is 130). */
+    const val WEEK_MIN_H = 130f
+
+    /** From this width "Date & time" gives each half the room of a Time row. */
+    const val PAIR_ROOMY_W = 250f
 
     /** "Coming up" is never narrower than this (upcoming_widget.xml), so only its height picks the compact layout. */
-    const val UPCOMING_MIN_W = 230f
+    const val UPCOMING_MIN_W = 265f
 
     /** From this height a one-column widget also shows the month (a launcher's forced size). */
     const val TINY_TALL_MIN_H = 150f
@@ -163,6 +219,37 @@ object HomeWidgets {
      */
     const val UPCOMING_TALL_H = 250f
 
+    /**
+     * From this width a tall "Coming up" sets the list beside the month;
+     * narrower (four of five columns), the month runs across the card and the
+     * list under it, so nothing is squeezed (owner, 2026-12-15).
+     */
+    const val UPCOMING_WIDE_W = 350f
+
+    /** The narrowest stacked "Coming up": three columns of a 4-column grid. */
+    const val UPCOMING_STRIP_W = 230f
+    /** The short "Coming up" from three columns of any grid (One UI 3 x 2: 196 dp). */
+    const val UPCOMING_NARROW_W = 180f
+    /** Below this the short "Coming up" shows two dates (Oppo 4 x 2: 252 dp); a Samsung's 267 shows three. */
+    const val UPCOMING_THREE_W = 260f
+    /** The whole month needs three rows; two rows take the short design (owner, 2026-12-15). */
+    const val UPCOMING_NARROW_H = 260f
+    const val UPCOMING_STACK_S_H = 140f
+    /** A two-row cell on any phone (One UI 4 x 2: 267 x 210 dp; ColorOS reports 252 x 217). */
+    const val UPCOMING_STACK_M_H = 175f
+    /** One UI's clear room above and below a two-row "Coming up" or Date week card (owner, 2026-12-15: both read too tall). */
+    const val ONE_UI_TWO_ROW_BAND = 22f
+    /** ColorOS's clear room above and below a two-row short "Coming up" in a 5 x 5 grid's cell. */
+    const val COLOROS_TWO_ROW_BAND = 18f
+
+    /** From this height a wide Today takes its two cards (a 5 x 6 grid's two rows are about 125). */
+    // 140, not 120: under it the year ring is cut (WidgetFitTest); a
+    // shorter wide cell takes the row.
+    const val TODAY_WIDE_S_H = 140f
+
+    /** From this width two rows of "Coming up" set the list beside the month. */
+    const val UPCOMING_MID_W = 300f
+
     /** From this width (three columns) the small Date takes roomier sides. */
     const val WEEK_ROOMY_MIN_W = 170f
 
@@ -175,7 +262,20 @@ object HomeWidgets {
         WidgetKind.UPCOMING -> UpcomingWidget::class.java
         WidgetKind.TIME -> TimeWidget::class.java
         WidgetKind.PAIR -> PairWidget::class.java
+        WidgetKind.PILL_DATE -> PillDateWidget::class.java
+        WidgetKind.PILL_TIME -> PillTimeWidget::class.java
+        WidgetKind.PILL_PAIR -> PillPairWidget::class.java
     }
+
+    /** The widgets that are a pair of halves (each half its own card). */
+    fun isPair(kind: WidgetKind) = kind == WidgetKind.PAIR || kind == WidgetKind.PILL_PAIR
+
+    /**
+     * Whether the widget is sized from the cells it really has (the text,
+     * the One UI band, the row's clear end): every kind that moves through
+     * shapes, and the pills, whose one shape still sits in cells that differ.
+     */
+    fun sized(kind: WidgetKind) = shapes(kind).size > 1 || kind == WidgetKind.PILL_DATE || kind == WidgetKind.PILL_TIME
 
     fun kindOf(className: String): WidgetKind? =
         WidgetKind.entries.firstOrNull { providerClass(it).name == className }
@@ -186,39 +286,75 @@ object HomeWidgets {
         /** One column stretched tall (a size a launcher can force): the month under the date too. */
         TINY_TALL(0f, TINY_TALL_MIN_H, R.layout.widget_tiny),
         ROW(ROW_MIN_W, 0f, R.layout.widget_row),
-        ROW_WIDE(WIDE_MIN_W, 0f, R.layout.widget_row),
-        TODAY_S(ROW_MIN_W, TALL_MIN_H, R.layout.widget_today),
+        /** Wide and short (Samsung's one row): the card without its days-left line. */
+        ROW_WIDE_S(WIDE_MIN_W, 0f, R.layout.widget_row),
+        ROW_WIDE(WIDE_MIN_W, ROW_ROOMY_H, R.layout.widget_row),
+        TODAY_S(ROW_MIN_W, SQUARE_S_MIN_H, R.layout.widget_today),
         TODAY(ROW_MIN_W, SQUARE_MIN_H, R.layout.widget_today),
-        TODAY_WIDE(DATE_WIDE_MIN_W, WIDE_MIN_H, R.layout.widget_today_wide),
+        /** Samsung's 4 x 2: the two cards without their days-left lines. */
+        TODAY_WIDE_S(TODAY_WIDE_MIN_W, TODAY_WIDE_S_H, R.layout.widget_today_wide),
+        TODAY_WIDE(TODAY_WIDE_MIN_W, WIDE_ROOMY_H, R.layout.widget_today_wide),
         /** Three rows and more (a size a launcher can force): the date on top, the two cards under it. */
         TODAY_BIG(DATE_WIDE_MIN_W, BIG_MIN_H, R.layout.widget_today_big),
         /** A square too narrow for the month: a calendar page, the weekday over the date. */
         PAGE(0f, TALL_MIN_H, R.layout.widget_tiny),
         /** The date over this week: the month would crowd a cell this size. */
-        WEEK(GRID_MIN_W, TALL_MIN_H, R.layout.widget_week),
+        WEEK(GRID_MIN_W, WEEK_MIN_H, R.layout.widget_week),
         /** Three columns and wider: the wide layout, the date beside the month so nothing floats. */
-        WEEK_ROOMY(WEEK_ROOMY_MIN_W, TALL_MIN_H, R.layout.widget_week_wide),
+        WEEK_ROOMY(WEEK_ROOMY_MIN_W, SQUARE_S_MIN_H, R.layout.widget_week_wide),
+        /** Three or four columns by two tall rows: the wide layout, never the two-column square. */
+        WEEK_ROOMY_T(WEEK_ROOMY_MIN_W, UPCOMING_MID_H, R.layout.widget_week_tall),
         WEEK_WIDE(DATE_WIDE_MIN_W, WEEK_WIDE_MIN_H, R.layout.widget_week_wide),
         DATE(GRID_MIN_W, MONTH_MIN_H, R.layout.widget_date),
         DATE_WIDE(DATE_WIDE_MIN_W, MONTH_WIDE_MIN_H, R.layout.widget_date_wide),
         /** Too narrow for the list (a size a launcher can force): the nearest day alone. */
         UPCOMING_ONE(0f, 0f, R.layout.widget_upcoming_one),
-        UPCOMING_S(UPCOMING_MIN_W, 0f, R.layout.widget_upcoming_strip),
+        /** The strip in Samsung's one row: no weekday letters over the numbers. */
+        UPCOMING_SS(UPCOMING_STRIP_W, 0f, R.layout.widget_upcoming_strip),
+        UPCOMING_S(UPCOMING_STRIP_W, ROW_ROOMY_H, R.layout.widget_upcoming_strip),
         UPCOMING(UPCOMING_MIN_W, UPCOMING_HEADER_H, R.layout.widget_upcoming),
         /** Two rows of a 5 x 5 grid: a size up from the compact month. */
-        UPCOMING_MID(UPCOMING_MIN_W, UPCOMING_MID_H, R.layout.widget_upcoming_mid),
+        // Under 300 dp wide (One UI's 4 of 5 columns, 267 dp; ColorOS's 3 of
+        // 4) the list beside the month is squeezed: the stacked design
+        // takes those (owner, 2026-12-15).
+        UPCOMING_MID(UPCOMING_MID_W, UPCOMING_MID_H, R.layout.widget_upcoming_mid),
         /** Tall cells: the same month and list, roomier. */
-        UPCOMING_TALL(UPCOMING_MIN_W, UPCOMING_TALL_H, R.layout.widget_upcoming_tall),
+        UPCOMING_STACK(UPCOMING_MIN_W, UPCOMING_TALL_H, R.layout.widget_upcoming_stack),
+        // Three of a 4-column grid's columns (ColorOS: about 240 x 225 dp):
+        // the same stacked design, so it narrows as One UI's does (owner, 2026-12-15).
+        UPCOMING_STACK_N(UPCOMING_STRIP_W, UPCOMING_NARROW_H, R.layout.widget_upcoming_stack),
+        /** A short two-row "Coming up" (ColorOS draws about 257 x 174 dp): this week large, the next three under it. */
+        UPCOMING_STACK_S(UPCOMING_NARROW_W, UPCOMING_STACK_S_H, R.layout.widget_upcoming_week),
+        /** The same short design in a full two-row cell: it outranks the wide one-row layout there. */
+        UPCOMING_STACK_M(UPCOMING_STRIP_W, UPCOMING_STACK_M_H, R.layout.widget_upcoming_week),
+        /**
+         * The same, three columns wide (One UI 3 x 2: 196 dp). Its own entry:
+         * a 180-wide key on UPCOMING_STACK_M had less area than the one-row
+         * UPCOMING (265 x 150), so a Samsung 4 x 2 fell back to the month
+         * beside a list (2026-12-15).
+         */
+        UPCOMING_STACK_MN(UPCOMING_NARROW_W, UPCOMING_STACK_M_H, R.layout.widget_upcoming_week),
+        UPCOMING_TALL(UPCOMING_WIDE_W, UPCOMING_TALL_H, R.layout.widget_upcoming_tall),
         /** The time one row high; with the width, the nearest coming-up day beside it. */
         /** One column (a size a launcher can force): the time alone, as large as fits. */
         TIME_TINY(0f, 0f, R.layout.widget_time_tiny),
         /** Today's row twin: the part of the day over the time, in Today's sizes. */
-        TIME_ROW(ROW_MIN_W, 0f, R.layout.widget_time_row),
-        TIME_ROW_WIDE(WIDE_MIN_W, 0f, R.layout.widget_time_row),
+        /** A narrow Time row (or half of a narrow "Date & time"): the time without AM/PM. */
+        TIME_ROW_N(ROW_MIN_W, 0f, R.layout.widget_time_row),
+        TIME_ROW(TIME_ROW_MIN_W, 0f, R.layout.widget_time_row),
+        TIME_ROW_WIDE_S(TIME_ROW_WIDE_MIN_W, 0f, R.layout.widget_time_row),
+        TIME_ROW_WIDE(TIME_ROW_WIDE_MIN_W, ROW_ROOMY_H, R.layout.widget_time_row),
         /** Today's square twin: the time as large as the cell allows, AM/PM, the next alarm in a card. */
-        TIME_S(ROW_MIN_W, TALL_MIN_H, R.layout.widget_time),
+        TIME_S(ROW_MIN_W, SQUARE_S_MIN_H, R.layout.widget_time),
+        /** Wide and a short two rows (a 5 x 6 grid): the large time, not a row card floating in it. */
+        // From 140 dp: at 130 the largest font cuts the time (WidgetFitTest).
+        TIME_SW(TIME_ROW_WIDE_MIN_W, 140f, R.layout.widget_time),
         TIME(ROW_MIN_W, SQUARE_MIN_H, R.layout.widget_time),
-        TIME_WIDE(DATE_WIDE_MIN_W, WIDE_MIN_H, R.layout.widget_time),
+        TIME_WIDE(DATE_WIDE_MIN_W, TIME_WIDE_MIN_H, R.layout.widget_time),
+        /** The pills: one row, a circle at the start (owner, 2026-12-15). */
+        // A pill is never narrower than its minResizeWidth (150 dp).
+        PILL_DATE(150f, 0f, R.layout.widget_pill_date),
+        PILL_TIME(150f, 0f, R.layout.widget_pill_time),
     }
 
     /** The shapes each widget moves through as it is resized, smallest first. */
@@ -226,23 +362,33 @@ object HomeWidgets {
         // Each list also covers the sizes a launcher can force past the
         // widget's own limits (one column, three rows and more), so a forced
         // size gets a layout designed for it rather than a stretched one.
-        WidgetKind.TODAY -> listOf(Shape.TINY, Shape.TINY_TALL, Shape.ROW, Shape.ROW_WIDE, Shape.TODAY_S, Shape.TODAY, Shape.TODAY_WIDE, Shape.TODAY_BIG)
-        WidgetKind.DATE -> listOf(Shape.TINY, Shape.TINY_TALL, Shape.ROW, Shape.ROW_WIDE, Shape.PAGE, Shape.WEEK, Shape.WEEK_ROOMY, Shape.WEEK_WIDE, Shape.DATE, Shape.DATE_WIDE)
-        WidgetKind.UPCOMING -> listOf(Shape.UPCOMING_ONE, Shape.UPCOMING_S, Shape.UPCOMING, Shape.UPCOMING_MID, Shape.UPCOMING_TALL)
+        WidgetKind.TODAY -> listOf(Shape.TINY, Shape.TINY_TALL, Shape.ROW, Shape.ROW_WIDE_S, Shape.ROW_WIDE, Shape.TODAY_S, Shape.TODAY, Shape.TODAY_WIDE_S, Shape.TODAY_WIDE, Shape.TODAY_BIG)
+        WidgetKind.DATE -> listOf(Shape.TINY, Shape.TINY_TALL, Shape.ROW, Shape.ROW_WIDE_S, Shape.ROW_WIDE, Shape.PAGE, Shape.WEEK, Shape.WEEK_ROOMY, Shape.WEEK_ROOMY_T, Shape.WEEK_WIDE, Shape.DATE, Shape.DATE_WIDE)
+        // No UPCOMING_MID: a wide two-row cell takes the short design too, this
+        // week large and three dates in a row (owner, 2026-12-15: the month
+        // beside a list read crammed on a Samsung's 5 x 2).
+        WidgetKind.UPCOMING -> listOf(Shape.UPCOMING_ONE, Shape.UPCOMING_SS, Shape.UPCOMING_S, Shape.UPCOMING, Shape.UPCOMING_STACK_S, Shape.UPCOMING_STACK_MN, Shape.UPCOMING_STACK_M, Shape.UPCOMING_STACK_N, Shape.UPCOMING_STACK, Shape.UPCOMING_TALL)
         WidgetKind.PAIR -> listOf(Shape.ROW)
-        WidgetKind.TIME -> listOf(Shape.TIME_TINY, Shape.TIME_ROW, Shape.TIME_ROW_WIDE, Shape.TIME_S, Shape.TIME, Shape.TIME_WIDE)
+        WidgetKind.PILL_DATE -> listOf(Shape.PILL_DATE)
+        WidgetKind.PILL_TIME -> listOf(Shape.PILL_TIME)
+        WidgetKind.PILL_PAIR -> listOf(Shape.PILL_DATE)
+        WidgetKind.TIME -> listOf(Shape.TIME_TINY, Shape.TIME_ROW_N, Shape.TIME_ROW, Shape.TIME_ROW_WIDE_S, Shape.TIME_ROW_WIDE, Shape.TIME_S, Shape.TIME_SW, Shape.TIME, Shape.TIME_WIDE)
     }
 
     /**
      * The layout for a widget of [w] x [h] dp, chosen as Android 12+ chooses
-     * from the size map (RemoteViews' best fit): of the layouts that fit, the
-     * one whose size is nearest; the smallest when none fits. Done by hand
-     * for Android 11 and older, and by the settings preview.
+     * from the size map (RemoteViews' best fit): of the layouts whose size
+     * fits, the LARGEST by area, sizes counted as the map keys them (40 dp at
+     * least); the smallest when none fits. Done by hand for Android 11 and
+     * older, and by the settings preview, so both show what the home screen
+     * draws. (Nearest-size, used before, could pick a one-row layout for a
+     * 3 x 2 cell the launcher fills with the square.)
      */
     fun shapeFor(kind: WidgetKind, w: Float, h: Float): Shape {
         val all = shapes(kind)
+        fun side(v: Float) = v.coerceAtLeast(40f)
         return all.filter { w >= it.width && h >= it.height }
-            .minByOrNull { (w - it.width) * (w - it.width) + (h - it.height) * (h - it.height) }
+            .maxWithOrNull(compareBy<Shape>({ side(it.width) * side(it.height) }, { it.height }))
             ?: all.first()
     }
 
@@ -317,8 +463,9 @@ object HomeWidgets {
     }
 
     fun draw(context: Context, manager: AppWidgetManager, id: Int, kind: WidgetKind) {
+        GridWatchJob.ensure(context)
         try {
-            manager.updateAppWidget(id, views(context, kind, manager.getAppWidgetOptions(id), WidgetStyle.load(context, id, kind)))
+            manager.updateAppWidget(id, views(context, kind, gridFixed(context, id, manager.getAppWidgetOptions(id)), WidgetStyle.load(context, id, kind)))
         } catch (e: Exception) {
             Log.w(TAG, "widget $id draw failed", e)
         }
@@ -330,6 +477,87 @@ object HomeWidgets {
      * never shows a stretched one; 11 and older get the one that fits the
      * size the launcher reported.
      */
+    /**
+     * ColorOS keeps a widget's sizes after the home-screen grid changes
+     * (Oppo CPH2119, ColorOS 12.1, 2026-12-15: 5 x 5 to 5 x 6, a 4 x 2 widget
+     * still reported 252 x 216 dp while it had 257 x 183), and its launcher
+     * picks the size map's layout from those old sizes. It does publish the
+     * live grid (Settings.System layout_cellcount_x / _y), so each widget's
+     * sizes are stamped with the grid they came with, and a grid change
+     * scales them by old / new cells. The host is then handed one layout
+     * built for the real size ([GRID_SCALED]), not a map it would misread.
+     */
+    private const val GRID_PREFS = "widget_grid"
+    const val GRID_SCALED = "datesGridScaled"
+
+    private fun grid(context: Context): Pair<Int, Int>? = try {
+        val cr = context.contentResolver
+        val x = android.provider.Settings.System.getString(cr, "layout_cellcount_x")?.toIntOrNull()
+        val y = android.provider.Settings.System.getString(cr, "layout_cellcount_y")?.toIntOrNull()
+        if (x != null && y != null && x in 2..12 && y in 2..14) x to y else null
+    } catch (e: Exception) {
+        null
+    }
+
+    /**
+     * Stamps a widget's sizes with the grid they were measured on. ColorOS
+     * re-sends a widget's OLD sizes as a resize right after a grid change
+     * (Oppo CPH2119, 2026-12-15: 185 x 216 dp, the 5 x 5 cell, reported on
+     * 5 x 6), so a stamp moves only when the sizes really changed: the same
+     * sizes on a new grid are the stale ones, still from the old grid.
+     */
+    fun noteGrid(context: Context, id: Int, options: Bundle?) {
+        val g = grid(context) ?: return
+        val prefs = context.getSharedPreferences(GRID_PREFS, Context.MODE_PRIVATE)
+        val sig = sizeSig(options)
+        val was = prefs.getString("$id", null)?.split(",")
+        if (was != null && was.size >= 3 && was.drop(2).joinToString(",") == sig &&
+            (was[0] != "${g.first}" || was[1] != "${g.second}")) {
+            return
+        }
+        prefs.edit().putString("$id", "${g.first},${g.second},$sig").apply()
+    }
+
+    private fun sizeSig(options: Bundle?): String {
+        @Suppress("DEPRECATION")
+        val sizes = options?.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
+        return sizes.joinToString(";") { "${it.width.roundToInt()}x${it.height.roundToInt()}" }
+    }
+
+    fun forgetGrid(context: Context, ids: IntArray) {
+        val e = context.getSharedPreferences(GRID_PREFS, Context.MODE_PRIVATE).edit()
+        for (id in ids) e.remove("$id")
+        e.apply()
+    }
+
+    fun gridFixed(context: Context, id: Int, options: Bundle?): Bundle? {
+        if (options == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return options
+        val now = grid(context) ?: return options
+        val prefs = context.getSharedPreferences(GRID_PREFS, Context.MODE_PRIVATE)
+        val was = prefs.getString("$id", null)?.split(",")?.take(2)?.mapNotNull { it.toIntOrNull() }
+        // No stamp (placed before this build): trusted as is. Stamping it
+        // here could seal sizes that are already stale; the next add or
+        // resize stamps it with fresh ones.
+        // ColorOS also misreads the size map itself: on a 5 x 5 grid a
+        // 257 x 223 dp cell drew the 230 x 140 layout with empty room under
+        // it (Oppo CPH2119, 2026-12-15). So there it always gets one layout,
+        // built for the cell (GRID_SCALED), the map never.
+        if (was == null || was.size != 2 || (was[0] == now.first && was[1] == now.second))
+            return Bundle(options).apply { putBoolean(GRID_SCALED, true) }
+        val sx = was[0].toFloat() / now.first
+        val sy = was[1].toFloat() / now.second
+        @Suppress("DEPRECATION")
+        val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
+        val out = Bundle(options)
+        out.putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES, ArrayList(sizes.map { SizeF(it.width * sx, it.height * sy) }))
+        for (k in listOf(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH))
+            out.putInt(k, (options.getInt(k, 0) * sx).roundToInt())
+        for (k in listOf(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT))
+            out.putInt(k, (options.getInt(k, 0) * sy).roundToInt())
+        out.putBoolean(GRID_SCALED, true)
+        return out
+    }
+
     fun views(
         context: Context,
         kind: WidgetKind,
@@ -337,48 +565,215 @@ object HomeWidgets {
         style: WidgetStyle,
         hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
     ): RemoteViews {
+        hsRatio = resizeRatio(options)
         val facts = today(context)
         val app = AppLook.read(context)
-        if (kind == WidgetKind.PAIR) return pair(context, facts, app, style, hour)
-        fun made(shape: Shape, band: Float = 0f) = build(context, kind, shape, facts, app, style, hour, band)
+        if (isPair(kind)) return pair(context, kind, facts, app, style, hour, options)
+        fun made(shape: Shape, band: Float = 0f, cap: Int = MAX_STEP, cell: SizeF? = null) = build(context, kind, shape, facts, app, style, hour, band, cap, cell)
         val shapes = shapes(kind)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && shapes.size > 1) {
-            val map = LinkedHashMap<SizeF, RemoteViews>()
-            fun key(w: Float, h: Float) = SizeF(w.coerceAtLeast(40f), h.coerceAtLeast(40f))
-            for (shape in shapes) {
-                // A layout made for a 5 x 5 grid's height (two rows) is only
-                // ever used there: it carries that grid's band itself.
-                val own = TALL_CELLS.firstOrNull { (tall, _) -> shape.height >= tall && shape.height < tall + 20f }
-                map[key(shape.width, shape.height)] = made(shape, own?.second ?: 0f)
+        val banded = banded(options)
+        // One UI reports the one cell a widget really has (hsMode, a single
+        // size) and redraws on every resize, but picks from a size map by its
+        // own measure: a 5 x 2 "Coming up" (338 x 211 dp) drew the 350 x 250
+        // month layout (Galaxy A35, 2026-12-15). So it, too, gets the one
+        // layout built for its cell.
+        @Suppress("DEPRECATION")
+        val oneUiExact = options?.getString("hsMode") == "OneUI" &&
+            options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)?.size == 1
+        if ((options?.getBoolean(GRID_SCALED) == true || oneUiExact) && sized(kind)) {
+            @Suppress("DEPRECATION")
+            val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
+            val m = context.resources.displayMetrics
+            val portrait = m.heightPixels >= m.widthPixels
+            val s = sizes.filter { it.width > 0f && it.height > 0f }
+                .let { l -> if (portrait) l.maxByOrNull { it.height } else l.maxByOrNull { it.width } }
+            if (s != null) {
+                val e = entryFor(kind, s.width, s.height, banded)
+                val shape = e.shape
+                val cap = if (shape in PILLS) MAX_STEP else sharedStep(context, s.width, s.height, facts, app, style.textScale, hour, banded)
+                // A two-row short "Coming up" in a tall cell (ColorOS 5 x 5:
+                // 216 dp) takes clear room above and below, as One UI's does
+                // (owner, 2026-12-15); a 5 x 6 cell (180) is filled.
+                val band = if (banded && (shape == Shape.UPCOMING_STACK_M || shape == Shape.UPCOMING_STACK_MN) && s.height >= 200f) COLOROS_TWO_ROW_BAND else e.band
+                return made(shape, band, cap, s)
             }
-            // A 5 x 5 grid's tall cells get the banded card as its own size, so
-            // the launcher picks it by the size it really has: the size it
-            // reports to the app goes stale when the grid changes. The launcher
-            // takes the largest fitting size by AREA, so a banded entry is left
-            // out where it would outrank a layout made for a taller cell (a
-            // one-row layout beating the week at four columns by two rows).
-            for ((tall, band) in TALL_CELLS) for (shape in shapes) {
-                if (shape.height >= tall || shapeFor(kind, shape.width, tall) != shape) continue
-                val area = shape.width.coerceAtLeast(40f) * tall
-                val outranks = shapes.any { other ->
-                    // Not a one-column fallback (width 0): a real layout for a taller cell.
-                    other.width >= 100f && other.height > shape.height &&
-                        other.width * other.height.coerceAtLeast(40f) < area
-                }
-                if (!outranks) map.putIfAbsent(key(shape.width, tall), made(shape, band))
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && sized(kind)) {
+            // The cells this widget really has (portrait and landscape): the
+            // layout each one shows takes the text step every other widget
+            // of that size takes, so widgets side by side match.
+            val caps = HashMap<SizeF, Int>()
+            // The smallest real cell each entry is shown in: its text is sized there.
+            val cells = HashMap<SizeF, SizeF>()
+            @Suppress("DEPRECATION")
+            val sizes = options?.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
+            for (s in sizes) {
+                if (s.width <= 0f || s.height <= 0f) continue
+                val e = entryFor(kind, s.width, s.height, banded)
+                // A pill is its own design, one size in any cell: never held to
+                // the step the cards share (owner, 2026-12-15: the single
+                // pills read smaller than the pair).
+                caps[e.key] = if (e.shape in PILLS) MAX_STEP else minOf(caps[e.key] ?: MAX_STEP, sharedStep(context, s.width, s.height, facts, app, style.textScale, hour, banded))
+                val c = cells[e.key]
+                cells[e.key] = if (c == null) s else SizeF(minOf(c.width, s.width), minOf(c.height, s.height))
+            }
+            val map = LinkedHashMap<SizeF, RemoteViews>()
+            for (e in entries(kind, banded)) {
+                val c = cells[e.key]
+                val band = if (!banded && c != null) oneUiBand(e.shape, c.width, c.height) else e.band
+                map[e.key] = made(e.shape, band, caps[e.key] ?: MAX_STEP, c)
             }
             return RemoteViews(map)
         }
         val (w, h) = reportedSize(context, kind, options)
-        return made(shapeFor(kind, w, h))
+        val cap = if (shapes.size > 1) sharedStep(context, w, h, facts, app, style.textScale, hour, banded) else MAX_STEP
+        return made(shapeFor(kind, w, h), cap = cap)
     }
+
+    /**
+     * Whether this home screen gets the banded tall-cell card. One UI's
+     * one-row cell is 196 x 97 dp (Galaxy A35, 2026-12-15): tall enough to
+     * trip the 5 x 5 grid rule made for ColorOS, but One UI already puts
+     * its own margin round every widget, so the band doubled it and the
+     * widget drew short with its text a step smaller. One UI names itself
+     * in the widget's options (hsMode = OneUI, semAppWidgetColumnSpan).
+     */
+    /**
+     * One UI lays a widget out at its size divided by this, then shrinks the
+     * whole view to fit (hsResizeRatio, 0.83 on a 5 x 6 grid). A size meant
+     * to be SEEN (a pill's height, a row card's width) is divided by it, or
+     * it draws a sixth smaller than on a 5 x 5 grid (owner, 2026-12-15).
+     */
+    @Volatile
+    private var hsRatio = 1f
+
+    private fun resizeRatio(options: Bundle?): Float =
+        (options?.getFloat("hsResizeRatio", 1f) ?: 1f).takeIf { it in 0.4f..1f } ?: 1f
+
+    fun banded(options: Bundle?): Boolean =
+        options == null || (options.getString("hsMode") != "OneUI" && !options.containsKey("semAppWidgetColumnSpan"))
+
+    /** Above every text step: no cap. */
+    const val MAX_STEP = 160
+
+    /** The kinds whose text steps are matched when side by side (Pair is two of them already). */
+    private val MATCHED = listOf(WidgetKind.TODAY, WidgetKind.DATE, WidgetKind.UPCOMING, WidgetKind.TIME)
+
+    private val sharedSteps = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    /**
+     * The text step for a [w] x [h] dp cell: the smallest step any matched
+     * kind takes there at [textScale], with the phone's font and font size.
+     * A Today beside a Time of the same size then draws its words at the
+     * same step, where each alone would step down at a different font size.
+     */
+    fun sharedStep(context: Context, w: Float, h: Float, f: TodayFacts, app: AppLook, textScale: Int, hour: Int, banded: Boolean = true): Int {
+        val c = context.resources.configuration
+        val key = "${w.toInt()}x${h.toInt()}|$banded|$textScale|${c.fontScale}|${c.densityDpi}|${c.locales}|${f.year}-${f.month}-${f.day}|$hour|$app"
+        sharedSteps[key]?.let { return it }
+        var step = MAX_STEP
+        for (k in MATCHED) {
+            val e = entryFor(k, w, h, banded)
+            step = minOf(step, pick(context, k, e.shape, f, app, WidgetStyle.default(k).copy(textScale = textScale), hour, e.band, MAX_STEP, SizeF(w, h)).second)
+        }
+        if (sharedSteps.size > 64) sharedSteps.clear()
+        sharedSteps[key] = step
+        return step
+    }
+
+    /** One size of the size map: the size the launcher reads, the layout, and the band it carries. */
+    data class Entry(val key: SizeF, val shape: Shape, val band: Float)
+
+    /**
+     * The size map's sizes for [kind], in the order they are put in the map.
+     * The home screen and the settings preview both read this one list, so
+     * the preview never draws a layout the home screen would not (it drew
+     * the month where a 5 x 5 grid's tall cell shows the banded week).
+     */
+    fun entries(kind: WidgetKind, banded: Boolean = true): List<Entry> {
+        val shapes = shapes(kind)
+        fun key(w: Float, h: Float) = SizeF(w.coerceAtLeast(40f), h.coerceAtLeast(40f))
+        val out = LinkedHashMap<SizeF, Entry>()
+        for (shape in shapes) {
+            // A layout made for a 5 x 5 grid's height (two rows) is only
+            // ever used there: it carries that grid's band itself.
+            val own = if (!banded) null else TALL_CELLS.firstOrNull { (tall, _) -> shape.height >= tall && shape.height < tall + 20f }
+            val k = key(shape.width, shape.height)
+            out[k] = Entry(k, shape, own?.second ?: 0f)
+        }
+        if (!banded) return out.values.toList()
+        // A 5 x 5 grid's tall cells get the banded card as its own size, so
+        // the launcher picks it by the size it really has: the size it
+        // reports to the app goes stale when the grid changes. The launcher
+        // takes the largest fitting size by AREA, so a banded entry is left
+        // out where it would outrank a layout made for a taller cell (a
+        // one-row layout beating the week at four columns by two rows).
+        for ((tall, band) in TALL_CELLS) for (shape in shapes) {
+            if (shape.height >= tall || shapeFor(kind, shape.width, tall) != shape) continue
+            val area = shape.width.coerceAtLeast(40f) * tall
+            val outranks = shapes.any { other ->
+                // Not a one-column fallback (width 0): a real layout for a taller cell.
+                other.width >= 100f && other.height > shape.height &&
+                    other.width * other.height.coerceAtLeast(40f) < area
+            }
+            val k = key(shape.width, tall)
+            if (!outranks && k !in out) out[k] = Entry(k, shape, band)
+        }
+        return out.values.toList()
+    }
+
+    /**
+     * The size-map entry Android 12+ draws for a widget of [w] x [h] dp: of
+     * the sizes that fit, the largest by area (the taller on a tie); the
+     * smallest when none fits. [shapeFor] is the same rule without the
+     * banded tall-cell sizes, for Android 11 and older.
+     */
+    fun entryFor(kind: WidgetKind, w: Float, h: Float, banded: Boolean = true): Entry {
+        val all = entries(kind, banded)
+        val area = compareBy<Entry>({ it.key.width * it.key.height }, { it.key.height })
+        val e = all.filter { w >= it.key.width && h >= it.key.height }.maxWithOrNull(area)
+            ?: all.minWith(area)
+        return if (banded) e else e.copy(band = oneUiBand(e.shape, w, h))
+    }
+
+    /**
+     * One UI's own band: its one-row cell (97 dp on a Galaxy A35) draws a
+     * one-row card a little shorter, as an Oppo's 5 x 5 grid does (owner,
+     * 2026-12-15: the full 97 read too tall). Not the ColorOS band: One UI
+     * already spaces widgets, so this one is thinner, and the text keeps
+     * its size (a band under [BAND_STEP_DOWN] does not step it down).
+     */
+    fun oneUiBand(shape: Shape, w: Float, h: Float): Float =
+        // One band for every width: the 70 dp half of "Date & time" (a band
+        // from its width) read far worse than a single widget beside it
+        // (owner, 2026-12-15). 8 makes the A35's 97 dp row an 81 dp card,
+        // the Oppo's own 80 at 90.
+        // A 5 x 6 grid's shorter row (93 dp) takes a thinner band, so its
+        // card is not drawn small there (owner, 2026-12-15: "lessen the
+        // transparency above and below"); the text and corner grow with it.
+        if ((shape == Shape.UPCOMING_STACK_M || shape == Shape.UPCOMING_STACK_MN || shape == Shape.WEEK_ROOMY_T) && h >= 190f) ONE_UI_TWO_ROW_BAND
+        else if (h >= 90f && h < 130f && shape.height < 90f) (if (h < ONE_UI_SHORT_ROW) ONE_UI_BAND_SHORT else ONE_UI_BAND) else 0f
+
+    /** One UI's 5 x 6 grid row is 93 dp, the 5 x 5 one 97. */
+    private const val ONE_UI_SHORT_ROW = 95f
+    private const val ONE_UI_BAND_SHORT = 1f
+
+    private const val ONE_UI_BAND = 8f
+
+    /** The transparent gap between the pair's halves (widget_pair.xml: 7 dp each side). */
+    private const val PAIR_GAP = 14f
+
+    /** A band this deep or deeper (a 5 x 5 grid's) takes the text a step smaller. */
+    private const val BAND_STEP_DOWN = 10f
 
     /**
      * Cell heights (dp) only a 5 x 5 grid reaches (one row about 100, two
      * about 216; a 5 x 6 grid's are about 83 and 180), each with the
      * see-through band above and below the card there.
      */
-    private val TALL_CELLS = listOf(96f to 10f, 205f to 24f)
+    // The two-row cell takes no band: its card fills the cell, as One UI's
+    // does (owner, 2026-12-15: the Oppo's "Coming up" read short of its frame).
+    private val TALL_CELLS = listOf(96f to 10f, 205f to 0f)
 
     /**
      * "Date & time": Today's one-row widget and Time's, each drawn exactly as
@@ -386,29 +781,89 @@ object HomeWidgets {
      * the row reads as two (half a 5-column row each). Each half keeps its
      * own corners and its own tap (the app, the clock).
      */
-    private fun pair(context: Context, f: TodayFacts, app: AppLook, style: WidgetStyle, hour: Int): RemoteViews {
+    private fun pair(context: Context, kind: WidgetKind, f: TodayFacts, app: AppLook, style: WidgetStyle, hour: Int, options: Bundle?): RemoteViews {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            return RemoteViews(mapOf(
-                SizeF(ROW_MIN_W, 40f) to pairOf(context, f, app, style, hour, 0f),
-                SizeF(ROW_MIN_W, TALL_CELLS[0].first) to pairOf(context, f, app, style, hour, TALL_CELLS[0].second),
-            ))
+            val banded = banded(options)
+            val tall = if (banded) TALL_CELLS[0] else 90f to ONE_UI_BAND
+            // (key, band, narrow): the launcher takes the largest by area that fits.
+            val keys = listOf(
+                Triple(SizeF(ROW_MIN_W, 40f), 0f, true),
+                Triple(SizeF(ROW_MIN_W, tall.first), tall.second, true),
+                Triple(SizeF(PAIR_ROOMY_W, 40f), 0f, false),
+                Triple(SizeF(PAIR_ROOMY_W, tall.first), tall.second, false),
+            )
+            @Suppress("DEPRECATION")
+            val sizes = options?.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES).orEmpty()
+            if (options?.getBoolean(GRID_SCALED) == true) {
+                // The grid changed under sizes the launcher kept (see gridFixed):
+                // one pair, built for the real cell, not a map it would misread.
+                val m = context.resources.displayMetrics
+                val r = sizes.filter { it.width > 0f && it.height > 0f }
+                    .let { l -> if (m.heightPixels >= m.widthPixels) l.maxByOrNull { it.height } else l.maxByOrNull { it.width } }
+                val t = r?.let { c -> keys.filter { c.width >= it.first.width && c.height >= it.first.height }.maxByOrNull { it.first.width * it.first.height } }
+                if (r != null && t != null) {
+                    val b = if (r.height >= tall.first) tall.second else 0f
+                    return pairOf(context, f, app, style, hour, b, t.third, r, kind)
+                }
+            }
+            // The smallest real cell each size is shown in: the halves are sized there.
+            val cells = HashMap<SizeF, SizeF>()
+            for (r in sizes) {
+                if (r.width <= 0f || r.height <= 0f) continue
+                val k = keys.map { it.first }.filter { r.width >= it.width && r.height >= it.height }
+                    .maxByOrNull { it.width * it.height } ?: continue
+                val c = cells[k]
+                cells[k] = if (c == null) r else SizeF(minOf(c.width, r.width), minOf(c.height, r.height))
+            }
+            return RemoteViews(keys.associate { (k, band, narrow) ->
+                val c = cells[k]
+                val b = if (!banded && c != null && band > 0f) oneUiBand(Shape.ROW, (c.width - PAIR_GAP) / 2f, c.height) else band
+                k to pairOf(context, f, app, style, hour, b, narrow, c, kind)
+            })
         }
-        return pairOf(context, f, app, style, hour, 0f)
+        return pairOf(context, f, app, style, hour, 0f, kind = kind)
+    }
+
+    /** The band the pair's halves take in a [h] dp tall cell (the settings preview's). */
+    fun pairBand(options: Bundle?, w: Float, h: Float): Float {
+        if (!banded(options)) return oneUiBand(Shape.ROW, (w - PAIR_GAP) / 2f, h)
+        return if (h >= TALL_CELLS[0].first) TALL_CELLS[0].second else 0f
     }
 
     /** The pair drawn once, Today's row beside Time's (the settings preview draws this too). */
-    fun pairOf(context: Context, f: TodayFacts, app: AppLook, style: WidgetStyle, hour: Int, band: Float): RemoteViews {
+    fun pairOf(
+        context: Context, f: TodayFacts, app: AppLook, style: WidgetStyle, hour: Int, band: Float,
+        narrow: Boolean = false,
+        cell: SizeF? = null,
+        kind: WidgetKind = WidgetKind.PAIR,
+    ): RemoteViews {
         val rv = RemoteViews(context.packageName, R.layout.widget_pair)
+        val pills = kind == WidgetKind.PILL_PAIR
         rv.removeAllViews(R.id.pair_start)
         rv.removeAllViews(R.id.pair_end)
         // No fine edge on the halves: a single widget is clipped by the home
         // screen to its corner, which trims the edge to a whisper, but the
         // halves are not, so it drew a full light ring round each (owner,
         // 2026-12-13: "border visible").
-        fun half(kind: WidgetKind, shape: Shape) = build(context, kind, shape, f, app, style, hour, band)
+        // Each half is sized for its own share of the real cell (the gap
+        // between them is PAIR_GAP), and both take the smaller of their two
+        // text steps, so the two read as one size.
+        val halfCell = cell?.let { SizeF((it.width - PAIR_GAP) / 2f, it.height) }
+        // The pill pair: the Date pill beside the Time pill.
+        val startKind = if (pills) WidgetKind.PILL_DATE else WidgetKind.TODAY
+        val endKind = if (pills) WidgetKind.PILL_TIME else WidgetKind.TIME
+        val startShape = if (pills) Shape.PILL_DATE else Shape.ROW
+        val endShape = if (pills) Shape.PILL_TIME else if (narrow) Shape.TIME_ROW_N else Shape.TIME_ROW
+        var cap = MAX_STEP
+        if (halfCell != null) {
+            build(context, startKind, startShape, f, app, style, hour, band, MAX_STEP, halfCell); cap = lastStep
+            build(context, endKind, endShape, f, app, style, hour, band, MAX_STEP, halfCell); cap = minOf(cap, lastStep)
+        }
+        fun half(kind: WidgetKind, shape: Shape) = build(context, kind, shape, f, app, style, hour, band, cap, halfCell)
             .apply { setViewVisibility(R.id.edge, View.GONE) }
-        rv.addView(R.id.pair_start, half(WidgetKind.TODAY, Shape.ROW))
-        rv.addView(R.id.pair_end, half(WidgetKind.TIME, Shape.TIME_ROW))
+        rv.addView(R.id.pair_start, half(startKind, startShape))
+        // Narrow (each half under a Time row's width): the time without AM/PM.
+        rv.addView(R.id.pair_end, half(endKind, endShape))
         return rv
     }
 
@@ -496,8 +951,55 @@ object HomeWidgets {
     /** The wide layouts, which take Soft corners unless the user chose others. */
     fun isWide(shape: Shape): Boolean = shape in WIDE_SHAPES
 
-    private val WIDE_SHAPES = setOf(Shape.ROW_WIDE, Shape.TODAY_WIDE, Shape.WEEK_WIDE, Shape.DATE_WIDE, Shape.UPCOMING_S, Shape.UPCOMING, Shape.TIME_ROW_WIDE, Shape.TIME_WIDE, Shape.TODAY_BIG, Shape.UPCOMING_MID, Shape.UPCOMING_TALL)
+    /** The short "Coming up" (widget_upcoming_week), at each of its sizes. */
+    private val SHORT_UPCOMING = setOf(Shape.UPCOMING_STACK_S, Shape.UPCOMING_STACK_MN, Shape.UPCOMING_STACK_M)
 
+    private val WIDE_SHAPES = setOf(Shape.WEEK_ROOMY, Shape.WEEK_ROOMY_T, Shape.TIME_SW, Shape.ROW_WIDE_S, Shape.ROW_WIDE, Shape.TODAY_WIDE_S, Shape.TODAY_WIDE, Shape.WEEK_WIDE, Shape.DATE_WIDE, Shape.UPCOMING_SS, Shape.UPCOMING_S, Shape.UPCOMING, Shape.TIME_ROW_WIDE_S, Shape.TIME_ROW_WIDE, Shape.TIME_WIDE, Shape.TODAY_BIG, Shape.UPCOMING_MID, Shape.UPCOMING_STACK_S, Shape.UPCOMING_STACK_MN, Shape.UPCOMING_STACK_M, Shape.UPCOMING_STACK_N, Shape.UPCOMING_STACK, Shape.UPCOMING_TALL)
+
+    /**
+     * The text size steps a layout exists at (gen_layouts.py), smallest first.
+     * The slider offers 90 to 130; 70 and 80 are only stepped down to, for a
+     * big phone font.
+     */
+    private val TEXT_STEPS = listOf(70, 80, 90, 100, 110, 120, 130, 140, 150, 160)
+
+    /**
+     * The card height (dp) a layout's text is drawn for at its chosen size.
+     * A taller card grows the text in proportion, so a card reads as filled
+     * the same way on every phone, taller or shorter (owner, 2026-12-15,
+     * side by side): the Oppo 5 x 5 grid's 80 dp card at 90 is the look,
+     * so a Galaxy A35's 85 dp row takes 100, the 70 dp half of its
+     * "Date & time" 80, a 94 dp Pixel row 110.
+     */
+    private const val CARD_REF_H = 89f
+
+    /**
+     * The short "Coming up" is sized for a 4-column cell (One UI: 267 dp); a
+     * full-width one (5 columns, 338 dp) reads its text up by its width, so it
+     * does not look small in the wider card (owner, 2026-12-15).
+     */
+    private const val UPCOMING_FULL_REF_W = 267f
+
+    /** The tall Date week card is full size from about 212 dp: the Oppo 4 x 2 (216) and the banded A35 (203) both draw step 100 (owner, 2026-12-15: the Oppo's read too big). */
+    private const val WEEK_TALL_REF_H = 212f
+
+    /** The smallest step a short card shrinks the text to (before the slider). */
+    private const val SHRINK_MIN = 80
+
+    /** The most a tall card grows the text (before the slider). */
+    private const val GROW_MAX = 120
+
+    /** The smallest cell (dp) any layout is measured at: no widget here resizes below 60 dp high. */
+    private const val FIT_FLOOR_W = 57f
+    private const val FIT_FLOOR_H = 56f
+
+    /**
+     * The widget for [shape], its text at the size chosen, or the largest step
+     * under it that fits the smallest cell this layout is ever given, measured
+     * with the phone's own font and font size (WidgetFit). A big phone font or
+     * the widget's 130% therefore shrinks the words a step rather than cutting
+     * them; nothing ever grows past the user's choice.
+     */
     fun build(
         context: Context,
         kind: WidgetKind,
@@ -507,17 +1009,179 @@ object HomeWidgets {
         saved: WidgetStyle,
         hour: Int = Calendar.getInstance().get(Calendar.HOUR_OF_DAY),
         bandDp: Float = 0f,
-    ): RemoteViews {
+        cap: Int = MAX_STEP,
+        cell: SizeF? = null,
+    ): RemoteViews = pick(context, kind, shape, f, app, saved, hour, bandDp, cap, cell).also { lastStep = it.second }.first
+
+    /** [build]'s views and the text step they settled on. */
+    private fun pick(
+        context: Context,
+        kind: WidgetKind,
+        shape: Shape,
+        f: TodayFacts,
+        app: AppLook,
+        saved: WidgetStyle,
+        hour: Int,
+        bandDp: Float,
+        cap: Int,
+        cell: SizeF? = null,
+    ): Pair<RemoteViews, Int> {
         val style = saved.drawnAt(isWide(shape))
-        // A card made shorter by the band (a 5 x 5 grid) takes its text a step
-        // smaller, so it reads as a 5 x 6 grid's does.
-        val steps = listOf(90, 100, 110, 120, 130)
-        val scale = if (bandDp >= 4f) steps.getOrElse(steps.indexOf(style.textScale) - 1) { 90 } else style.textScale
+        // A pill stands a little shorter than a card (owner, 2026-12-15:
+        // "slightly less height"): the band takes up the rest of the cell.
+        @Suppress("NAME_SHADOWING")
+        // Its card is PILL_H tall in any cell (a 64 dp row on one page, 97 on
+        // another), so the text is one size everywhere (owner, 2026-12-15:
+        // the pair's read bigger than the single pills).
+        val bandDp = if (cell != null && shape in PILLS) maxOf(0f, (cell.height - PILL_H / hsRatio) / 2f) else bandDp
+        val chosen: Int
+        val w: Float
+        val h: Float
+        if (cell != null && cell.width > 0f && cell.height > 0f) {
+            // The cell this widget really has: a taller card than the layout
+            // is drawn for grows the text in proportion, a shorter one shrinks
+            // it (the card's height already counts the band).
+            w = cell.width
+            h = cell.height
+            val own = style.textScale
+            // A wide "Coming up" on a short cell (ColorOS: 175 dp where One UI
+            // gives 211) reads by its width too, so it is not drawn smaller
+            // than on a Samsung; the fit check below still steps it down if
+            // it would overflow (owner, 2026-12-15).
+            val card = if (shape in UPCOMING_WIDE) maxOf(h - 2 * bandDp, w * UPCOMING_ASPECT) else h - 2 * bandDp
+            // A pill is drawn for its own height: its text is full size there.
+            // The narrow stack is sized as the stack it narrows (its own 200 dp
+            // took the text a size up on a Samsung, owner 2026-12-15).
+            val ref = if (shape in PILLS) PILL_H else if (shape == Shape.UPCOMING_STACK_N) UPCOMING_TALL_H else if (shape == Shape.UPCOMING_STACK_S) 200f else if (shape == Shape.UPCOMING_STACK_M || shape == Shape.UPCOMING_STACK_MN) (186f * minOf(1f, UPCOMING_FULL_REF_W / w)).coerceAtLeast(160f) else if (shape == Shape.WEEK_ROOMY_T) WEEK_TALL_REF_H else maxOf(CARD_REF_H, shape.height)
+            val grown = (own * card / ref / 10f).roundToInt() * 10
+            val roof = ((GROW_MAX + (style.textScale - 100)) / hsRatio).roundToInt()
+            val floor = SHRINK_MIN + (style.textScale - 100)
+            chosen = TEXT_STEPS.lastOrNull { it <= grown.coerceIn(floor, roof) } ?: TEXT_STEPS.first()
+        } else {
+            // No real cell (Android 11 and older, a size no launcher reported):
+            // the smallest cell the layout is used at.
+            // A card made shorter by the band (a 5 x 5 grid) takes its text a
+            // step smaller, so it reads as a 5 x 6 grid's does.
+            chosen = if (bandDp >= BAND_STEP_DOWN) TEXT_STEPS.getOrElse(TEXT_STEPS.indexOf(style.textScale) - 1) { 90 } else style.textScale
+            w = shape.width.coerceAtLeast(FIT_FLOOR_W)
+            // A banded card stands in a 5 x 5 grid's tall cell, inset by the band.
+            val tall = TALL_CELLS.firstOrNull { it.second == bandDp && bandDp > 0f }?.first ?: 0f
+            h = maxOf(shape.height, tall).coerceAtLeast(FIT_FLOOR_H)
+        }
+        val endDp = rowEnd(shape, cell)
+        val start = minOf(chosen, cap)
+        var made: Pair<RemoteViews, Int>? = null
+        for (step in TEXT_STEPS.filter { it <= start }.reversed().ifEmpty { listOf(start) }) {
+            made = buildAt(context, kind, shape, f, app, saved, hour, bandDp, step, endDp) to step
+            // A narrow short "Coming up" shows two dates, each read at a glance;
+            // hidden before the fit check, so the text is sized for two (owner, 2026-12-15).
+            if ((shape in SHORT_UPCOMING) && w < UPCOMING_THREE_W) made.first.setViewVisibility(R.id.up2_col, View.GONE)
+            if (WidgetFit.fits(context, made.first, w, h)) return made
+        }
+        // Not even the smallest step fits (a cell no launcher gives): the
+        // smallest, which cuts least.
+        return made ?: (buildAt(context, kind, shape, f, app, saved, hour, bandDp, start, endDp) to start)
+    }
+
+    /**
+     * A card inset by a band takes the phone's corner less the inset, so its
+     * corner runs concentric with the cell's: the phone's own radius on a
+     * shorter card read rounder than the widgets beside it (owner,
+     * 2026-12-15, Galaxy A35). Only the phone's own corners; a corner the
+     * user picked is drawn as picked.
+     */
+    private fun concentric(context: Context, style: WidgetStyle, bandDp: Float): WidgetStyle {
+        if (style.step != null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return style
+        val d = context.resources.displayMetrics.density
+        val phone = try {
+            context.resources.getDimension(android.R.dimen.system_app_widget_background_radius) / d
+        } catch (e: Exception) {
+            return style
+        }
+        // A phone whose own corner is nearly square (ColorOS: about 8 dp)
+        // takes the rounded corner One UI draws, so the widgets look the same
+        // on every phone (owner, 2026-12-15).
+        if (phone - bandDp < MIN_PHONE_CORNER) {
+            val step = WidgetRadii.DP.indices.minBy { kotlin.math.abs(WidgetRadii.DP[it] - ROUND_FALLBACK_DP) }
+            return style.copy(corners = Corners.ROUND, roundness = step * 10)
+        }
+        if (bandDp <= 0f) return style
+        val want = (phone - bandDp).coerceAtLeast(0f)
+        val step = WidgetRadii.DP.indices.minBy { kotlin.math.abs(WidgetRadii.DP[it] - want) }
+        return style.copy(corners = Corners.ROUND, roundness = step * 10)
+    }
+
+    /**
+     * The clear space after a one-row card (dp): a row is drawn at most
+     * [ROW_CARD_MAX_W] wide, the rest of the cell left see-through, so a
+     * 3-column cell (196 dp, Galaxy A35) is not a card half empty on the
+     * right (owner, 2026-12-15: "smaller from the right, transparent
+     * space"). Only the narrow rows; a wide row has its side card there.
+     */
+    private fun rowEnd(shape: Shape, cell: SizeF?): Float {
+        if (cell == null || shape !in NARROW_ROWS) return 0f
+        return (cell.width - ROW_CARD_MAX_W / hsRatio).coerceAtLeast(0f)
+    }
+
+    private val PILLS = setOf(Shape.PILL_DATE, Shape.PILL_TIME)
+
+    /** A pill's circle (48 dp in the layout), as large as seen on any grid. */
+    private const val PILL_DISC = 48f
+
+    /** A pill's height (dp): a touch shorter than a row card, as One UI's pill sits. */
+    private const val PILL_H = 64f
+
+    private val UPCOMING_WIDE = setOf(Shape.UPCOMING, Shape.UPCOMING_MID, Shape.UPCOMING_TALL)
+    private const val UPCOMING_ASPECT = 0.6f
+
+    /** Below this phone corner (dp) the widgets take [ROUND_FALLBACK_DP] instead. */
+    private const val MIN_PHONE_CORNER = 14f
+    private const val ROUND_FALLBACK_DP = 20f
+
+    /** A pill's second line: the ink a touch softer, as One UI's own pill (owner, 2026-12-15). */
+    private fun pillSecond(ink: Paint): Paint =
+        if (ink is Paint.Fixed) Paint.Fixed(ink.light and 0x00FFFFFF or (0xD9 shl 24), ink.dark and 0x00FFFFFF or (0xD9 shl 24)) else ink
+
+    // Not the pills: a pill fills its slot's width (owner, 2026-12-15: a
+    // narrower one "looks shrunk"), only a little shorter than the cell.
+    private val NARROW_ROWS = setOf(Shape.ROW, Shape.TIME_ROW, Shape.TIME_ROW_N)
+
+    /** The widest a one-row card is drawn: the half of "Date & time" on a Galaxy A35, which reads right. */
+    private const val ROW_CARD_MAX_W = 162f
+
+    /** The text step the last [build] settled on (for WidgetFitTest). */
+    @Volatile internal var lastStep = 100
+
+    internal fun buildAt(
+        context: Context,
+        kind: WidgetKind,
+        shape: Shape,
+        f: TodayFacts,
+        app: AppLook,
+        saved: WidgetStyle,
+        hour: Int,
+        bandDp: Float,
+        scale: Int,
+        endDp: Float = 0f,
+    ): RemoteViews {
+        val style = concentric(context, saved.drawnAt(isWide(shape)), bandDp)
         val layout = (if (scale == 100) null else WidgetIds.TEXT[scale]?.get(shape.layout)) ?: shape.layout
         val rv = RemoteViews(context.packageName, layout)
         val bandPx = (bandDp * context.resources.displayMetrics.density).toInt()
-        rv.setViewPadding(R.id.inset, 0, bandPx, 0, bandPx)
-        val look = Look.of(style, app, f, hour)
+        rv.setViewPadding(R.id.inset, 0, bandPx, (endDp * context.resources.displayMetrics.density).toInt(), bandPx)
+        val look = Look.of(style, app, f, hour).let { l ->
+            // A pill on Light is black in dark mode, as One UI's own pills
+            // (owner, 2026-12-15: "the colour", beside Samsung's weather pill).
+            val bg = l.bg
+            if (shape in PILLS && style.background == Background.LIGHT && bg is Paint.Fixed) {
+                Look(
+                    bgDrawable = l.bgDrawable, bg = Paint.Fixed(bg.light, 0xFF000000.toInt()),
+                    ink = l.ink, sub = l.sub, accentText = l.accentText, accent = l.accent,
+                    track = l.track, pill = l.pill, pillInk = l.pillInk, icons = l.icons,
+                    art = l.art, artTint = l.artTint, follows = l.follows, card = l.card, onAccent = l.onAccent,
+                )
+            } else l
+        }
         val nowDark = style.dark(phoneDark(context))
         val s = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
@@ -645,6 +1309,13 @@ object HomeWidgets {
 
         // A view's background tinted (Android 12+; older ones keep the
         // drawable's own accent).
+        // One UI's 5 x 6 grid shrinks the laid-out view by hsRatio: the
+        // circle is drawn that much larger so it is seen at its own size.
+        fun discSize(view: Int) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || hsRatio >= 1f) return
+            rv.setViewLayoutWidth(view, PILL_DISC / hsRatio, android.util.TypedValue.COMPLEX_UNIT_DIP)
+            rv.setViewLayoutHeight(view, PILL_DISC / hsRatio, android.util.TypedValue.COMPLEX_UNIT_DIP)
+        }
         fun tintBackground(view: Int, p: Paint) {
             if (!s) return
             when (p) {
@@ -737,8 +1408,10 @@ object HomeWidgets {
                 paint(cell, if (d in 1..days) look.ink else look.sub, image = false)
                 rv.setInt(cell, "setBackgroundResource", 0)
                 val snug = shape == Shape.WEEK
-                if (today) markAt(WidgetIds.WEEK_MARKS[i], if (snug) 17 else 21, look.accent, cell = cell, label = "$shown",
-                    labelSp = if (snug) 9.5f else 12.5f, ink = look.onAccent)
+                // Two rows tall, the week is drawn larger (widget_week_tall), its circle with it.
+                val tall = shape == Shape.WEEK_ROOMY_T
+                if (today) markAt(WidgetIds.WEEK_MARKS[i], if (snug) 17 else if (tall) 28 else 21, look.accent, cell = cell, label = "$shown",
+                    labelSp = if (snug) 9.5f else if (tall) 16f else 12.5f, ink = look.onAccent)
                 else unmark(WidgetIds.WEEK_MARKS[i])
             }
         }
@@ -810,7 +1483,7 @@ object HomeWidgets {
                 rv.setViewVisibility(R.id.month, if (shape == Shape.TINY_TALL) View.VISIBLE else View.GONE)
                 text(R.id.month, f.monthShort.uppercase(), look.accentText)
             }
-            Shape.ROW, Shape.ROW_WIDE -> {
+            Shape.ROW, Shape.ROW_WIDE_S, Shape.ROW_WIDE -> {
                 // The weekday in caps over "2 Dec": the month short, so the date
                 // runs about as wide as the Time row's "12:59 PM" beside it.
                 text(R.id.weekday, f.weekdayName.uppercase(), rowLabel)
@@ -818,7 +1491,7 @@ object HomeWidgets {
                 // The week under the date, today the pill.
                 steps(7, if (app.mondayFirst) f.weekday - 1 else f.weekday % 7)
                 edge()
-                val wide = shape == Shape.ROW_WIDE
+                val wide = shape != Shape.ROW
                 rv.setViewVisibility(R.id.side_box, if (wide) View.VISIBLE else View.GONE)
                 if (wide) {
                     card(R.id.card0)
@@ -834,6 +1507,8 @@ object HomeWidgets {
                         text(R.id.week, week, look.ink)
                         text(R.id.info, "Day ${f.dayOfYear}", look.sub)
                     }
+                    // Samsung's short row: the card's third line goes, never cut.
+                    if (shape == Shape.ROW_WIDE_S) rv.setViewVisibility(R.id.info, View.GONE)
                 }
             }
             Shape.TODAY_S, Shape.TODAY -> {
@@ -851,9 +1526,11 @@ object HomeWidgets {
                 yearRing()
                 text(R.id.ring_title, "${f.year}", look.ink)
                 text(R.id.ring_sub, left(f.daysLeftInYear), look.sub)
+                // ...and the days left, so the date keeps its size.
+                if (compact) rv.setViewVisibility(R.id.ring_sub, View.GONE)
                 art()
             }
-            Shape.TODAY_WIDE, Shape.TODAY_BIG -> {
+            Shape.TODAY_WIDE_S, Shape.TODAY_WIDE, Shape.TODAY_BIG -> {
                 text(R.id.weekday, f.weekdayName.uppercase(), look.accentText)
                 text(R.id.day, "${f.day}", look.ink)
                 text(R.id.month, "${f.monthName} ${f.year}", look.ink)
@@ -868,9 +1545,13 @@ object HomeWidgets {
                 )
                 text(R.id.ring2_title, f.monthName, look.ink)
                 text(R.id.ring2_sub, left(monthDays - f.day), look.sub)
+                if (shape == Shape.TODAY_WIDE_S) {
+                    rv.setViewVisibility(R.id.ring_sub, View.GONE)
+                    rv.setViewVisibility(R.id.ring2_sub, View.GONE)
+                }
                 art()
             }
-            Shape.WEEK, Shape.WEEK_ROOMY, Shape.WEEK_WIDE -> {
+            Shape.WEEK, Shape.WEEK_ROOMY, Shape.WEEK_ROOMY_T, Shape.WEEK_WIDE -> {
                 text(R.id.weekday, f.weekdayName.uppercase(), look.accentText)
                 text(R.id.day, "${f.day}", look.ink)
                 if (shape == Shape.WEEK) {
@@ -878,6 +1559,10 @@ object HomeWidgets {
                 } else {
                     text(R.id.info, "${f.monthName} ${f.year}", look.ink)
                     text(R.id.week, "$week · Day ${f.dayOfYear}", look.sub)
+                    // The room under the month: how much of the year is left
+                    // (owner, 2026-12-15: a wider Date left that space empty).
+                    val left = java.util.Calendar.getInstance().getActualMaximum(java.util.Calendar.DAY_OF_YEAR) - f.dayOfYear
+                    text(R.id.info2, if (left == 1) "1 day left this year" else "$left days left this year", look.sub)
                 }
                 weekStrip()
             }
@@ -892,7 +1577,32 @@ object HomeWidgets {
                 text(R.id.week, "$week  ·  Day ${f.dayOfYear}", look.sub)
                 month()
             }
-            Shape.TIME_TINY, Shape.TIME_ROW, Shape.TIME_ROW_WIDE, Shape.TIME_S, Shape.TIME, Shape.TIME_WIDE -> {
+            Shape.PILL_DATE -> {
+                // One UI's pill: the day in a circle (the style's track
+                // colour), the month in caps and the weekday beside it.
+                text(R.id.day, "${f.day}", look.ink)
+                tintBackground(R.id.day, look.track)
+                text(R.id.month, f.monthShort.uppercase(), look.ink)
+                text(R.id.weekday, f.weekdayName, pillSecond(look.ink))
+                discSize(R.id.day)
+            }
+            Shape.PILL_TIME -> {
+                // The hours left today in the circle (the Time row's own
+                // count, whole hours: the widgets redraw on the hour), the
+                // time with AM/PM beside it and the part of the day under.
+                val part = DayPart.of(hour)
+                val hoursLeft = 24 - Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+                tintBackground(R.id.disc, look.track)
+                discSize(R.id.disc)
+                text(R.id.left_n, "${hoursLeft}h", look.ink)
+                text(R.id.left_label, "left", look.sub)
+                paint(R.id.time, look.ink, image = false)
+                paint(R.id.ampm, look.ink, image = false)
+                val h24 = android.text.format.DateFormat.is24HourFormat(context)
+                rv.setViewVisibility(R.id.ampm, if (h24) View.GONE else View.VISIBLE)
+                text(R.id.weekday, part.lowercase(java.util.Locale.ROOT).replaceFirstChar { it.titlecase(java.util.Locale.ROOT) }, pillSecond(look.ink))
+            }
+            Shape.TIME_TINY, Shape.TIME_ROW_N, Shape.TIME_ROW, Shape.TIME_ROW_WIDE_S, Shape.TIME_ROW_WIDE, Shape.TIME_S, Shape.TIME_SW, Shape.TIME, Shape.TIME_WIDE -> {
                 // Today's twin, the time alone: the part of the day where Today
                 // has the weekday, the time where it has the date. The time is
                 // a TextClock and keeps itself current in the phone's 12- or
@@ -900,7 +1610,7 @@ object HomeWidgets {
                 // which redraws every widget, and the part of the day is
                 // redrawn at its own turns (DayPart, with the sky's alarm).
                 val part = DayPart.of(hour)
-                val row = shape == Shape.TIME_ROW || shape == Shape.TIME_ROW_WIDE
+                val row = shape == Shape.TIME_ROW_N || shape == Shape.TIME_ROW || shape == Shape.TIME_ROW_WIDE_S || shape == Shape.TIME_ROW_WIDE
                 when {
                     shape == Shape.TIME_TINY -> text(R.id.weekday, part.take(3), look.accentText)
                     row -> text(R.id.weekday, part, rowLabel)
@@ -920,7 +1630,7 @@ object HomeWidgets {
                     // the next alarm, else when the next part of the day starts.
                     // Both stay true until a redraw (the alarm change and the
                     // part's turn each redraw), so nothing here goes stale.
-                    val wide = shape == Shape.TIME_ROW_WIDE
+                    val wide = shape == Shape.TIME_ROW_WIDE_S || shape == Shape.TIME_ROW_WIDE
                     rv.setViewVisibility(R.id.side_box, if (wide) View.VISIBLE else View.GONE)
                     if (wide) {
                         // Today as the year card below it: how much of the day
@@ -936,11 +1646,12 @@ object HomeWidgets {
                         val hoursLeft = 24 - c.get(Calendar.HOUR_OF_DAY)
                         text(R.id.week, "Today", look.ink)
                         text(R.id.info, if (hoursLeft <= 1) "Last hour" else "$hoursLeft hours left", look.sub)
+                        if (shape == Shape.TIME_ROW_WIDE_S) rv.setViewVisibility(R.id.info, View.GONE)
                     }
                 }
                 // A Samsung-sized cell drops the AM/PM line, as Today drops its month.
-                rv.setViewVisibility(R.id.ampm, if (h24 || shape == Shape.TIME_S) View.GONE else View.VISIBLE)
-                if (shape == Shape.TIME_S || shape == Shape.TIME || shape == Shape.TIME_WIDE) {
+                rv.setViewVisibility(R.id.ampm, if (h24 || shape == Shape.TIME_S || shape == Shape.TIME_ROW_N) View.GONE else View.VISIBLE)
+                if (shape == Shape.TIME_S || shape == Shape.TIME_SW || shape == Shape.TIME || shape == Shape.TIME_WIDE) {
                     // The next alarm, in the card where Today has the year: the
                     // same card, its bar kept but invisible, so the two match.
                     card(R.id.card0)
@@ -949,15 +1660,33 @@ object HomeWidgets {
                     val (title, sub) = nextAlarm(context, f)
                     text(R.id.ring_title, title, look.ink)
                     text(R.id.ring_sub, sub, look.sub)
+                    // Samsung's small square keeps the time its size, as Today keeps its date.
+                    if (shape == Shape.TIME_S || shape == Shape.TIME_SW) rv.setViewVisibility(R.id.ring_sub, View.GONE)
                 }
             }
-            Shape.UPCOMING_S, Shape.UPCOMING, Shape.UPCOMING_MID, Shape.UPCOMING_TALL -> {
+            Shape.UPCOMING_SS, Shape.UPCOMING_S, Shape.UPCOMING, Shape.UPCOMING_MID, Shape.UPCOMING_STACK_S, Shape.UPCOMING_STACK_MN, Shape.UPCOMING_STACK_M, Shape.UPCOMING_STACK_N, Shape.UPCOMING_STACK, Shape.UPCOMING_TALL -> {
                 // Soonest first.
                 val rows = MyDates.comingUp(context, f).sortedBy { it.days }
-                if (shape != Shape.UPCOMING_S) {
+                if (shape != Shape.UPCOMING_S && shape != Shape.UPCOMING_SS) {
                     // This month, your dates in their colours, today circled;
                     // the next four beside it.
                     text(R.id.month, f.monthName.uppercase(), look.accentText)
+                    if (shape in SHORT_UPCOMING) {
+                        // This week large: today circled in today's date colour,
+                        // your dates as dots under their numbers.
+                        weekStrip()
+                        val wd = TodayFacts.weekdayOf(TodayFacts.epochDay(f.year, f.month, f.day))
+                        val idx = if (app.mondayFirst) wd - 1 else wd % 7
+                        val todayRow = rows.firstOrNull { it.days == 0 }
+                        markAt(WidgetIds.WEEK_MARKS[idx], 32, if (todayRow != null) colourOf(todayRow) else look.accent,
+                            bottom = 10, cell = WidgetIds.WEEK_DAYS[idx], label = "${f.day}", labelSp = 17f,
+                            ink = if (todayRow != null) Paint.Fixed(0xFFFFFFFF.toInt()) else look.onAccent)
+                        for (row in rows) {
+                            val at = idx + row.days
+                            if (row.days < 1 || at > 6) continue
+                            markAt(WidgetIds.WEEK_MARKS[at], 5, colourOf(row), top = 30)
+                        }
+                    } else {
                     month()
                     val first = TodayFacts.weekdayOf(TodayFacts.epochDay(f.year, f.month, 1))
                     val offset = if (app.mondayFirst) first - 1 else first % 7
@@ -977,18 +1706,19 @@ object HomeWidgets {
                     val todayRow = rows.firstOrNull { it.days == 0 }
                     markAt(
                         WidgetIds.MARKS[todayAt],
-                        if (shape == Shape.UPCOMING) 17 else 21,
+                        when (shape) { Shape.UPCOMING -> 17; Shape.UPCOMING_STACK, Shape.UPCOMING_STACK_N, Shape.UPCOMING_STACK_S -> 21; else -> 21 },
                         if (todayRow != null) colourOf(todayRow) else look.accent,
                         bottom = 4,
                         cell = WidgetIds.CELLS[todayAt],
                         label = "${f.day}",
-                        labelSp = 0.88f * when (shape) { Shape.UPCOMING -> 11f; Shape.UPCOMING_MID -> 12f; else -> 14f },
+                        labelSp = 0.88f * when (shape) { Shape.UPCOMING -> 11f; Shape.UPCOMING_MID -> 12f; Shape.UPCOMING_STACK, Shape.UPCOMING_STACK_N, Shape.UPCOMING_STACK_S -> 15f; else -> 14f },
                         ink = if (todayRow != null) Paint.Fixed(0xFFFFFFFF.toInt()) else look.onAccent,
                     )
                     for (row in rows) {
                         if (row.days !in 1..left) continue
                         // The number sits lifted; a small dot in the room under it.
                         markAt(WidgetIds.MARKS[offset + f.day - 1 + row.days], 4, colourOf(row), top = 14)
+                    }
                     }
                     // Three beside the month: room to read each, nothing crammed.
                     val bars = intArrayOf(R.id.up0_tile, R.id.up1_tile, R.id.up2_tile)
@@ -1014,6 +1744,8 @@ object HomeWidgets {
                     }
                     // One row: ten days, no weekday letters, so each date has room for its circle and dot.
                     fortnight(rows, WidgetIds.STRIP_DAYS.size)
+                    // Samsung's short row: the numbers alone, so nothing is cut.
+                    if (shape == Shape.UPCOMING_SS) for (id in WidgetIds.STRIP_HEADS) rv.setViewVisibility(id, View.GONE)
                 }
             }
             Shape.UPCOMING_ONE -> {
@@ -1100,10 +1832,10 @@ object HomeWidgets {
         }
 
         // The time is read from its own views, so it is never a stale minute.
-        if (kind != WidgetKind.TIME) rv.setContentDescription(android.R.id.background, spoken(context, kind, f))
+        if (kind != WidgetKind.TIME && kind != WidgetKind.PILL_TIME) rv.setContentDescription(android.R.id.background, spoken(context, kind, f))
         // The Time widget opens the phone's clock, as One UI's own clock
         // widget does; the others open this app.
-        rv.setOnClickPendingIntent(android.R.id.background, if (kind == WidgetKind.TIME) openClock(context) else openApp(context))
+        rv.setOnClickPendingIntent(android.R.id.background, if (kind == WidgetKind.TIME || kind == WidgetKind.PILL_TIME) openClock(context) else openApp(context))
         return rv
     }
 

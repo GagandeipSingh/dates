@@ -80,6 +80,11 @@
         <!-- "My dates" reminders: the alarm that posts them and books the
              next. DateIconReceiver re-books them on a reboot, an update and a
              clock or time-zone change. -->
+        <!-- Redraws the widgets when the home-screen grid changes (GridWatchJob.kt). -->
+        <service
+            android:name=".GridWatchJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver
             android:name=".ReminderReceiver"
             android:exported="false" />
@@ -154,6 +159,42 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/icon_widget" />
+        </receiver>
+        <!-- "Date pill" (HomeWidgets.kt): One UI's round pill, added beside the cards. -->
+        <receiver
+            android:name=".PillDateWidget"
+            android:exported="false"
+            android:label="@string/widget_pill_date_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pill_date_widget" />
+        </receiver>
+        <!-- "Time pill" (HomeWidgets.kt): One UI's round pill, added beside the cards. -->
+        <receiver
+            android:name=".PillTimeWidget"
+            android:exported="false"
+            android:label="@string/widget_pill_time_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pill_time_widget" />
+        </receiver>
+        <!-- "Date & time pill": both pills side by side in one widget. -->
+        <receiver
+            android:name=".PillPairWidget"
+            android:exported="false"
+            android:label="@string/widget_pill_pair_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/pill_pair_widget" />
         </receiver>
         <!-- Their settings (Background, Corners, Transparency, Match dark mode).
              Exported because the home screen opens it; it acts only on a

@@ -11,6 +11,11 @@
   as One UI's own widgets are; changed from the widget's long-press
   "Settings" (Android 12+), or as it is added on 11 and older.
 -->
+<!--
+  maxResizeHeight is two rows on any grid (250 dp). It was 150: One UI
+  ignores it, ColorOS honours it and drew the card 174 dp tall in a
+  223 dp cell, empty room under it (Oppo CPH2119, 2026-12-15).
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:configure="com.blessing.dates.TodayWidgetSettings"
     android:description="@string/widget_today_description"
@@ -19,9 +24,8 @@
     android:minHeight="40dp"
     android:minResizeWidth="100dp"
     android:minResizeHeight="60dp"
-    android:maxResizeHeight="150dp"
-    android:previewLayout="@layout/preview_today"
-    android:previewImage="@mipmap/ic_launcher"
+    android:maxResizeHeight="250dp"
+    android:previewImage="@drawable/widget_preview_today"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="3"
     android:targetCellHeight="1"

@@ -12,7 +12,7 @@
     android:minHeight="40dp"
     android:minResizeWidth="230dp"
     android:minResizeHeight="40dp"
-    android:previewImage="@mipmap/ic_launcher"
+    android:previewImage="@drawable/widget_preview_pair"
     android:resizeMode="horizontal"
     android:targetCellWidth="5"
     android:targetCellHeight="1"

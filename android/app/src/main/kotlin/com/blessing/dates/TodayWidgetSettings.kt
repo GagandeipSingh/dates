@@ -515,19 +515,45 @@ class TodayWidgetSettings : Activity() {
         return if (w > stageW) stageW / w else 1f
     }
 
-    private fun previewShape(): HomeWidgets.Shape = previewSizeDp().let { (w, h) -> HomeWidgets.shapeFor(kind, w, h) }
+    private fun previewShape(): HomeWidgets.Shape = previewEntry().shape
+
+    /**
+     * The layout and band the home screen draws at the preview's size. On
+     * Android 12+ the launcher picks from the size map, banded tall-cell
+     * sizes included, so the preview picks from the same list; older
+     * launchers get the one layout [HomeWidgets.shapeFor] chooses.
+     */
+    private fun previewEntry(): HomeWidgets.Entry {
+        val (w, h) = previewSizeDp()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && HomeWidgets.shapes(kind).size > 1) {
+            return HomeWidgets.entryFor(kind, w, h, HomeWidgets.banded(AppWidgetManager.getInstance(this)?.getAppWidgetOptions(widgetId)))
+        }
+        val shape = HomeWidgets.shapeFor(kind, w, h)
+        return HomeWidgets.Entry(SizeF(shape.width, shape.height), shape, 0f)
+    }
 
     private fun renderPreview() {
         val (w, h) = previewSizeDp()
-        val shape = HomeWidgets.shapeFor(kind, w, h)
+        val entry = previewEntry()
         // The pair is two widgets side by side, never one row of its own: a
         // plain build drew a single date row with a week card, a widget that
         // does not exist.
-        val views = if (kind == WidgetKind.PAIR) {
+        val views = if (HomeWidgets.isPair(kind)) {
+            // Sized for the cell it really has, as the home screen sizes it.
+            val real = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) widgetSizeDp().let { (cw, ch) -> SizeF(cw, ch) } else null
+            val band = if (real != null) HomeWidgets.pairBand(AppWidgetManager.getInstance(this)?.getAppWidgetOptions(widgetId), real.width, real.height) else 0f
             HomeWidgets.pairOf(this, HomeWidgets.today(this), AppLook.read(this), style,
-                java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), 0f)
+                java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY), band,
+                narrow = w < HomeWidgets.PAIR_ROOMY_W, cell = real, kind = kind)
         } else {
-            HomeWidgets.build(this, kind, shape, HomeWidgets.today(this), AppLook.read(this), style)
+            val facts = HomeWidgets.today(this)
+            val app = AppLook.read(this)
+            val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            // The step the home screen shares with every widget of this size.
+            val cap = if (HomeWidgets.sized(kind)) widgetSizeDp().let { (cw, ch) -> HomeWidgets.sharedStep(this, cw, ch, facts, app, style.textScale, hour, HomeWidgets.banded(AppWidgetManager.getInstance(this)?.getAppWidgetOptions(widgetId))) } else HomeWidgets.MAX_STEP
+            // Sized for the cell it really has, as the home screen sizes it.
+            val cell = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && HomeWidgets.sized(kind)) widgetSizeDp().let { (cw, ch) -> SizeF(cw, ch) } else null
+            HomeWidgets.build(this, kind, entry.shape, facts, app, style, hour, entry.band, cap, cell)
         }
         preview.removeAllViews()
         try {
@@ -556,16 +582,24 @@ class TodayWidgetSettings : Activity() {
         if (options != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             @Suppress("DEPRECATION")
             val sizes = options.getParcelableArrayList<SizeF>(AppWidgetManager.OPTION_APPWIDGET_SIZES)
-            // ColorOS reports sizes from a stale grid (a 320 x 183 widget as
-            // 532 x 101 and 252 x 216, measured on an Oppo, 2026-12-12), and
-            // the launcher picks the layout by the size it really draws. The
-            // widest width (never past the screen) and the tallest height
-            // pick the layout the home screen shows; the first entry alone
-            // drew a one-row date where the home screen has the month.
+            // Android lists the widget's sizes as landscape (wide and short)
+            // and portrait (narrow and tall); the one for the way the phone
+            // is held is the size the home screen draws. Measured on an Oppo
+            // (ColorOS 12), 2026-12-15: Time 185 x 100, Date 185 x 216 and
+            // Coming up 319 x 216 are each the portrait entry, which matched
+            // the drawn widget exactly. The widest width, used before, drew
+            // the month in this preview where the home screen shows the week.
+            // (An earlier ColorOS report, 2026-12-12, had a 320-wide widget
+            // listed at 252; the debug log below is how to check a phone.)
             val fit = sizes?.filter { it.width > 0 && it.height > 0 }
+            if (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+                android.util.Log.d("DatesWidget", "sizes=$sizes min=${options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)}x${options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)} max=${options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)}x${options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)}")
+            }
             if (!fit.isNullOrEmpty()) {
+                val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                val held = if (landscape) fit.maxBy { it.width } else fit.minBy { it.width }
                 val screenW = resources.displayMetrics.widthPixels / resources.displayMetrics.density - 40f
-                return min(fit.maxOf { it.width }, screenW) to fit.maxOf { it.height }
+                return min(held.width, screenW) to held.height
             }
         }
         val w = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) ?: 0
@@ -574,7 +608,8 @@ class TodayWidgetSettings : Activity() {
         return when (kind) {
             WidgetKind.UPCOMING -> 320f to 170f
             WidgetKind.TIME -> 170f to 94f
-            WidgetKind.PAIR -> 340f to 94f
+            WidgetKind.PAIR, WidgetKind.PILL_PAIR -> 340f to 94f
+            WidgetKind.PILL_DATE, WidgetKind.PILL_TIME -> 170f to 94f
             else -> 170f to 170f
         }
     }
