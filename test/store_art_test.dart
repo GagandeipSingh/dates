@@ -52,6 +52,7 @@ const _heroes = {
   '04_age': 'Years',
   '05_work': 'F',
   '06_settings': 'Colour',
+  '06_work': 'F',
 };
 
 /// The six shots: file stem, tab to open (0 Today, 1 Tools, 2 Settings),
@@ -63,6 +64,9 @@ const _shots = [
   ('04_age', 1, 'Age'),
   ('05_work', 1, 'Working Days'),
   ('06_settings', 2, null),
+  // Phone only: Working Days again, dark, for the phone set's order (05 sky,
+  // 06 work, 07 widgets, 08 settings), which keeps light and dark turns.
+  ('06_work', 1, 'Working Days'),
 ];
 
 Future<void> _loadFont(String family, List<String> files) async {

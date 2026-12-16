@@ -1382,8 +1382,8 @@ object HomeWidgets {
         fun card(view: Int) = paint(view, look.card, image = true)
 
         // The one-row widgets' label (weekday, part of the day) takes the
-        // accent; on Daily that is the sky's own tint (Sky.LABEL, owner,
-        // 2026-12-16), no longer a softer white.
+        // accent; on Daily that is orange at night and soft white on the
+        // lighter skies (Sky.LABEL, owner, 2026-12-17).
         val rowLabel = look.accentText
 
         /**

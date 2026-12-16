@@ -50,12 +50,12 @@ DARK = dict(
 
 # stem -> (line 1, accent line, subline, long subline)
 SHOTS = {
-    "07_widgets": ("Widgets that", "fit your phone",
-                   "Long-press any widget to style it",
-                   "Long-press any widget to style it"),
-    "08_style": ("Style it", "your way",
-                 "Daily colour, corners and text size",
-                 "Daily colour, corners and text size"),
+    "05_sky": ("A sky that", "follows your day",
+               "The Daily colour changes with the hour",
+               "The Daily colour changes with the hour"),
+    "07_widgets": ("Widgets for", "your home screen",
+                   "Date, time, calendar and what's next",
+                   "Date, time, calendar and what's next"),
     "01_today": ("Your day,", "at a glance",
                  "Week, day of year and what's coming up",
                  "Week, day of year and what's coming up"),
@@ -71,6 +71,9 @@ SHOTS = {
     "05_work": ("Count your", "working days",
                 "Pick your week, skip the days off",
                 "Pick your week, skip the days off"),
+    "06_work": ("Count your", "working days",
+                "Pick your week, skip the days off",
+                "Pick your week, skip the days off"),
     "06_settings": ("Make it", "yours",
                     "Seven colours, light or dark, your format",
                     "Seven colours, light or dark, your date format"),
@@ -78,6 +81,20 @@ SHOTS = {
 ORDER = list(SHOTS)
 # Phone-only shots from a real phone (store/device_raw); Play shows them first.
 DEVICE_SHOTS = [s for s in ORDER if os.path.exists(os.path.join(DEVICE_RAW, f"{s}.png"))]
+# The widget shots are the widgets alone, drawn by store_widgets.py (owner,
+# 2026-12-16: no wallpaper, no phone); this script leaves them be.
+WIDGET_SHOTS = ("05_sky", "07_widgets")
+# The phone set's own order (owner, 2026-12-17): the widget shots go in at 05
+# and 07, so Working Days moves to 06 (captured dark as "06_work") and
+# Settings to 08; light and dark still take turns. Out name -> source stem.
+PHONE_SET = [
+    ("01_today", "01_today"), ("02_tools", "02_tools"), ("03_between", "03_between"),
+    ("04_age", "04_age"), ("06_work", "06_work"),
+]
+# 08_settings is the committed 06_settings image, kept as is: the Settings
+# page has grown since, and a fresh capture scrolls its colour row (the hero)
+# off the screen.
+PHONE_ONLY = ("06_work",)
 
 
 def font(weight: str, size: float) -> ImageFont.FreeTypeFont:
@@ -321,7 +338,7 @@ def feature_graphic():
 
 
 def main():
-    # STORE_ART_ONLY=07_widgets,08_style renders just those (no capture needed).
+    # STORE_ART_ONLY=01_today renders just those (no capture needed).
     only = [x for x in os.environ.get("STORE_ART_ONLY", "").split(",") if x]
     for stem in DEVICE_SHOTS:
         if not only or stem in only:
@@ -329,9 +346,8 @@ def main():
     if only and all(x in DEVICE_SHOTS for x in only):
         return
     for stem in ORDER:
-        if stem in DEVICE_SHOTS or (only and stem not in only):
+        if stem in DEVICE_SHOTS or stem in WIDGET_SHOTS or stem in PHONE_ONLY or (only and stem not in only):
             continue
-        save(portrait(1080, 1920, stem, "phone"), "phone", f"{stem}.png")
         save(landscape(1920, 1080, stem), "tablet_10in", f"{stem}.png")
         save(landscape(1920, 1080, stem, "desktop"), "desktop", f"{stem}.png")
         t7 = {"05_work": "05_working", "06_settings": "06_yours"}.get(stem, stem)
@@ -340,6 +356,9 @@ def main():
         save(portrait(1000, 1600, stem, "phone"), "foldable", "folded_10x16", f"{n}.png")
         save(square(2048, 2048, stem), "foldable", "unfolded_1x1", f"{n}.png")
         save(side(2048, 1536, stem, 0.78), "foldable", "unfolded_4x3", f"{n}.png")
+    for name, src in PHONE_SET:
+        if not only or src in only:
+            save(portrait(1080, 1920, src, "phone"), "phone", f"{name}.png")
     # The upload set: one of each shape, by the names Play was given.
     for name, src in [
         ("1_today_1x1.png", ("unfolded_1x1", "01.png")),
