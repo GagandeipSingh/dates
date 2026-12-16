@@ -35,7 +35,7 @@ class WidgetShotTest {
             val kind = WidgetKind.valueOf(k)
             val w = ws.toInt(); val h = hs.toInt()
             val style = WidgetStyle.default(kind)
-            val rv = if (kind == WidgetKind.PAIR) HomeWidgets.pairOf(c, f, app, style, 12, 0f)
+            val rv = if (kind == WidgetKind.PAIR) HomeWidgets.pairOf(c, f, app, style, 12, 0f, false, android.util.SizeF(w.toFloat(), h.toFloat()))
                 else HomeWidgets.build(c, kind, HomeWidgets.shapeFor(kind, w.toFloat(), h.toFloat()), f, app, style, 12)
             val root = rv.apply(c, FrameLayout(c)).also { fillClocks(it) }
             val pw = (w * d).toInt(); val ph = (h * d).toInt()
@@ -46,6 +46,32 @@ class WidgetShotTest {
             root.draw(cv)
             java.io.File(out, "${k}_${w}x${h}.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
+    }
+
+    /** WIDGET_A55=1: the Pair as a Galaxy A55 (density 420, 5 x 6) asks for it, through views(). */
+    @Test
+    fun a55Pair() {
+        System.getenv("WIDGET_A55") ?: return
+        val out = java.io.File(System.getenv("WIDGET_SHOTS_DIR") ?: System.getProperty("java.io.tmpdir"))
+        out.mkdirs()
+        RuntimeEnvironment.setQualifiers("xxhdpi")
+        val c = ApplicationProvider.getApplicationContext<Context>()
+        val d = c.resources.displayMetrics.density
+        val o = android.os.Bundle().apply {
+            putFloat("hsResizeRatio", 0.8333333f)
+            putString("hsMode", "OneUI_DIY")
+            putInt("semAppWidgetColumnSpan", 4)
+            putParcelableArrayList(android.appwidget.AppWidgetManager.OPTION_APPWIDGET_SIZES, arrayListOf(android.util.SizeF(429.7143f, 101.942856f)))
+        }
+        val rv = HomeWidgets.views(c, WidgetKind.PAIR, o, WidgetStyle.default(WidgetKind.PAIR), 21)
+        val root = rv.apply(c, FrameLayout(c)).also { fillClocks(it) }
+        val pw = (429.7f * d).toInt(); val ph = (101.94f * d).toInt()
+        root.measure(View.MeasureSpec.makeMeasureSpec(pw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(ph, View.MeasureSpec.EXACTLY))
+        root.layout(0, 0, pw, ph)
+        val bmp = Bitmap.createBitmap(pw, ph, Bitmap.Config.ARGB_8888)
+        val cv = Canvas(bmp); cv.drawColor(Color.rgb(90, 110, 140))
+        root.draw(cv)
+        java.io.File(out, "A55_PAIR.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
     /** A TextClock shows nothing until attached to a window: give it the widest time it can show. */

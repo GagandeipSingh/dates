@@ -315,14 +315,15 @@ class TodayWidgetTest {
         }.timeInMillis
         assertEquals(at(12, 0), DayPart.nextChange(at(9, 30), zone))
         assertEquals(at(21, 0), DayPart.nextChange(at(17, 0), zone))
-        // Time twins Today's row: the same caps line; the time 2sp over the date,
-        // since "7:48" is narrower than "12 Dec" and read smaller at one size.
+        // Time twins Today's row: the same caps line; the time 1sp over the date,
+        // since "7:48" is narrower than "12 Dec" and read smaller at one size
+        // (owner, 2026-12-16: 23sp, so the time box matches the pair boxes).
         fun sizes(name: String) = Regex("""android:textSize="(\d+)sp"""")
             .findAll(File(main, "res/layout/$name.xml").readText()).map { it.groupValues[1].toInt() }.toList()
         val (rowCaps, rowDate) = sizes("widget_row").take(2)
         val (timeCaps, time) = sizes("widget_time_row").take(2)
         assertEquals(rowCaps, timeCaps)
-        assertEquals(rowDate + 2, time)
+        assertEquals(rowDate + 1, time)
     }
 
     @Test

@@ -295,7 +295,7 @@ class WidgetPalette private constructor(
             0xFF6F8FA3.toInt(), // Evening
             0xFF7E8794.toInt(), // Sundown
             0xFF58678A.toInt(), // Dusk
-            0xFF232426.toInt(), // Night
+            0xFF0E1014.toInt(), // Night (near black, as dark mode)
             // After the skies, so no saved choice moves: picked by hand only.
             0xFF81ACCD.toInt(), // Bay (a deeper Day blue)
         )
@@ -615,7 +615,7 @@ class Look(
                     Look(
                         bgDrawable = dailyDrawable(key, c, style.daily),
                         bg = null,
-                        ink = white, sub = soft, accentText = white, accent = white,
+                        ink = white, sub = soft, accentText = Sky.LABEL[key]?.let { Paint.Fixed(it) } ?: white, accent = white,
                         track = Paint.Fixed(0x47FFFFFF), pill = Paint.Fixed(0x33FFFFFF), pillInk = white,
                         icons = white,
                         art = art,
@@ -739,6 +739,23 @@ object Sky {
      */
     class Light(val centre: Int, val accent: Int, val ink: Int, val sub: Int)
 
+    /**
+     * The caps label (NIGHT, WEDNESDAY) takes a colour of its sky's hour, as
+     * the dark look's is orange (owner, 2026-12-16: "like the orange at
+     * night, likewise at other times"), a notch deeper than a pastel so it
+     * reads as a colour ("slightly more dark"). The time and the rest stay white.
+     */
+    val LABEL: Map<String, Int> = mapOf(
+        DAWN to 0xFFFFB694.toInt(),      // peach blush
+        MORNING to 0xFFFFDA70.toInt(),   // morning sun
+        DAY to 0xFFFFE975.toInt(),       // sunlight
+        AFTERNOON to 0xFFFFD257.toInt(), // warm gold
+        DRIFTWOOD to 0xFFF2C98E.toInt(), // sand
+        EVENING to 0xFFFFB669.toInt(),   // apricot
+        SUNDOWN to 0xFFFF9E63.toInt(),   // coral
+        DUSK to 0xFFF09FD8.toInt(),      // lilac
+        NIGHT to 0xFFF4AB5C.toInt(),     // the dark look's orange
+    )
     // None: every phase takes white text, as One UI's weather card does.
     val LIGHT: Map<String, Light> = emptyMap()
 

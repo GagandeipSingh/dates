@@ -22,7 +22,7 @@ SKY = {
     'evening':   ('#FF608296', '#FF6F8FA3', '#FF86A1B2', 'evening, 5 to 5:30: misty blue-teal'),
     'sundown':   ('#FF707987', '#FF7E8794', '#FF939BA5', 'sundown, 5:30 to 6:30: storm grey'),
     'dusk':      ('#FF4F5D7C', '#FF58678A', '#FF65769D', 'dusk, 6:30 to 8: blue hour'),
-    'night':     ('#FF1C1D1F', '#FF232426', '#FF37393D', 'night, 8 to 5: neutral graphite (owner, 2026-12-13: the warm charcoal read brown)'),
+    'night':     ('#FF040506', '#FF0E1014', '#FF2C3242', 'night, 8 to 5: near black into a night-blue glow (owner, 2026-12-16: graphite read grey, flat black read plain)'),
     # Not a phase: a deeper Day blue (white text about 2.4:1), offered in the
     # picker beside Day to keep all day (owner's call, 2026-12-04).
     'bay':       ('#FF8DB5D4', '#FF81ACCD', '#FF75A3C7', 'bay: a deeper sky blue, picked by hand'),

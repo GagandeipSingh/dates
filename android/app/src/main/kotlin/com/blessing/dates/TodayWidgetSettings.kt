@@ -526,7 +526,7 @@ class TodayWidgetSettings : Activity() {
     private fun previewEntry(): HomeWidgets.Entry {
         val (w, h) = previewSizeDp()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && HomeWidgets.shapes(kind).size > 1) {
-            return HomeWidgets.entryFor(kind, w, h, HomeWidgets.banded(AppWidgetManager.getInstance(this)?.getAppWidgetOptions(widgetId)))
+            return AppWidgetManager.getInstance(this)?.getAppWidgetOptions(widgetId).let { o -> HomeWidgets.entryFor(kind, w, h, HomeWidgets.banded(o), HomeWidgets.threeColumns(o)) }
         }
         val shape = HomeWidgets.shapeFor(kind, w, h)
         return HomeWidgets.Entry(SizeF(shape.width, shape.height), shape, 0f)
@@ -550,7 +550,7 @@ class TodayWidgetSettings : Activity() {
             val app = AppLook.read(this)
             val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
             // The step the home screen shares with every widget of this size.
-            val cap = if (HomeWidgets.sized(kind)) widgetSizeDp().let { (cw, ch) -> HomeWidgets.sharedStep(this, cw, ch, facts, app, style.textScale, hour, HomeWidgets.banded(AppWidgetManager.getInstance(this)?.getAppWidgetOptions(widgetId))) } else HomeWidgets.MAX_STEP
+            val cap = if (HomeWidgets.sized(kind)) widgetSizeDp().let { (cw, ch) -> AppWidgetManager.getInstance(this)?.getAppWidgetOptions(widgetId).let { o -> HomeWidgets.sharedStep(this, cw, ch, facts, app, style.textScale, hour, HomeWidgets.banded(o), HomeWidgets.threeColumns(o)) } } else HomeWidgets.MAX_STEP
             // Sized for the cell it really has, as the home screen sizes it.
             val cell = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && HomeWidgets.sized(kind)) widgetSizeDp().let { (cw, ch) -> SizeF(cw, ch) } else null
             HomeWidgets.build(this, kind, entry.shape, facts, app, style, hour, entry.band, cap, cell)

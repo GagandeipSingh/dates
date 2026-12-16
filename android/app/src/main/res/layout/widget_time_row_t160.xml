@@ -79,7 +79,7 @@
                             android:format12Hour="h:mm"
                             android:format24Hour="H:mm"
                             android:textColor="@color/widget_on"
-                            android:textSize="38sp"
+                            android:textSize="37sp"
                             android:textStyle="bold" />
 
                         <TextClock

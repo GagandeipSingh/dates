@@ -16,11 +16,11 @@ internal object WidgetDaily {
     )
 
     val CENTRES: Map<String, Map<String, Int>> = mapOf(
-        "clear" to mapOf("dawn" to 0xFFA2A6B2.toInt(), "morning" to 0xFF93B7E4.toInt(), "day" to 0xFF8AB7ED.toInt(), "afternoon" to 0xFF679DCD.toInt(), "driftwood" to 0xFF8EA0B4.toInt(), "evening" to 0xFF6C8EAF.toInt(), "sundown" to 0xFF7E869A.toInt(), "dusk" to 0xFF56649F.toInt(), "night" to 0xFF232427.toInt()),
-        "cloudy" to mapOf("dawn" to 0xFFA4A6A8.toInt(), "morning" to 0xFFA9B5C0.toInt(), "day" to 0xFFA6B6C2.toInt(), "afternoon" to 0xFF8A9AA5.toInt(), "driftwood" to 0xFF999EA3.toInt(), "evening" to 0xFF818D93.toInt(), "sundown" to 0xFF83868B.toInt(), "dusk" to 0xFF636873.toInt(), "night" to 0xFF242425.toInt()),
-        "misty" to mapOf("dawn" to 0xFFA1A7AA.toInt(), "morning" to 0xFF90BBC5.toInt(), "day" to 0xFF84BCC8.toInt(), "afternoon" to 0xFF69A0A7.toInt(), "driftwood" to 0xFF90A1A5.toInt(), "evening" to 0xFF6E9195.toInt(), "sundown" to 0xFF7E888D.toInt(), "dusk" to 0xFF576A77.toInt(), "night" to 0xFF232425.toInt()),
-        "golden" to mapOf("dawn" to 0xFFB5A1A5.toInt(), "morning" to 0xFF95B8D6.toInt(), "day" to 0xFF8BB9DD.toInt(), "afternoon" to 0xFF6C9EBC.toInt(), "driftwood" to 0xFFA99D8A.toInt(), "evening" to 0xFF988979.toInt(), "sundown" to 0xFF93837B.toInt(), "dusk" to 0xFF58678A.toInt(), "night" to 0xFF232426.toInt()),
-        "summer" to mapOf("dawn" to 0xFFA2A6AE.toInt(), "morning" to 0xFFE8F0F8.toInt(), "day" to 0xFFEDF3F9.toInt(), "afternoon" to 0xFFEAF0F6.toInt(), "driftwood" to 0xFF90A0AD.toInt(), "evening" to 0xFF6F8FA3.toInt(), "sundown" to 0xFF7E8794.toInt(), "dusk" to 0xFF58678A.toInt(), "night" to 0xFF232426.toInt()),
+        "clear" to mapOf("dawn" to 0xFFA2A6B2.toInt(), "morning" to 0xFF93B7E4.toInt(), "day" to 0xFF8AB7ED.toInt(), "afternoon" to 0xFF679DCD.toInt(), "driftwood" to 0xFF8EA0B4.toInt(), "evening" to 0xFF6C8EAF.toInt(), "sundown" to 0xFF7E869A.toInt(), "dusk" to 0xFF56649F.toInt(), "night" to 0xFF0E0F16.toInt()),
+        "cloudy" to mapOf("dawn" to 0xFFA4A6A8.toInt(), "morning" to 0xFFA9B5C0.toInt(), "day" to 0xFFA6B6C2.toInt(), "afternoon" to 0xFF8A9AA5.toInt(), "driftwood" to 0xFF999EA3.toInt(), "evening" to 0xFF818D93.toInt(), "sundown" to 0xFF83868B.toInt(), "dusk" to 0xFF636873.toInt(), "night" to 0xFF0F1011.toInt()),
+        "misty" to mapOf("dawn" to 0xFFA1A7AA.toInt(), "morning" to 0xFF90BBC5.toInt(), "day" to 0xFF84BCC8.toInt(), "afternoon" to 0xFF69A0A7.toInt(), "driftwood" to 0xFF90A1A5.toInt(), "evening" to 0xFF6E9195.toInt(), "sundown" to 0xFF7E888D.toInt(), "dusk" to 0xFF576A77.toInt(), "night" to 0xFF0E1012.toInt()),
+        "golden" to mapOf("dawn" to 0xFFB5A1A5.toInt(), "morning" to 0xFF95B8D6.toInt(), "day" to 0xFF8BB9DD.toInt(), "afternoon" to 0xFF6C9EBC.toInt(), "driftwood" to 0xFFA99D8A.toInt(), "evening" to 0xFF988979.toInt(), "sundown" to 0xFF93837B.toInt(), "dusk" to 0xFF58678A.toInt(), "night" to 0xFF0E1014.toInt()),
+        "summer" to mapOf("dawn" to 0xFFA2A6AE.toInt(), "morning" to 0xFFE8F0F8.toInt(), "day" to 0xFFEDF3F9.toInt(), "afternoon" to 0xFFEAF0F6.toInt(), "driftwood" to 0xFF90A0AD.toInt(), "evening" to 0xFF6F8FA3.toInt(), "sundown" to 0xFF7E8794.toInt(), "dusk" to 0xFF58678A.toInt(), "night" to 0xFF0E1014.toInt()),
     )
 
     /** The light phases (dark text) of each kind: Summer's white haze. */

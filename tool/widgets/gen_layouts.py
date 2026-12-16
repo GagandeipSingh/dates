@@ -965,7 +965,7 @@ w('widget_time_row.xml', root('"Time", one row high: the Today row with the time
                 android:baselineAligned="true"
                 android:orientation="horizontal">
 
-{ind(clock('time', 24, 'widget_on'), 16)}
+{ind(clock('time', 23, 'widget_on'), 16)}
 
 {ind(clock('ampm', 14, 'widget_on', f12='a', f24='', weight='s', extra={'layout_marginStart': '4dp'}), 16)}
             </LinearLayout>
